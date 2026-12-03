@@ -2032,3 +2032,10 @@
     margin: 0 auto -6px;
   }
 }
+
+/* Long tokens with no break opportunity (e.g. "measurement·assessment·prescription"
+   joined by middle dots, long URLs) pushed the article body wider than the phone
+   screen and the whole page scrolled sideways. Let them wrap inside the column. */
+.prose {
+  overflow-wrap: break-word;
+}
