@@ -15,7 +15,9 @@ import { categoryMetaDescription } from '@/lib/meta-descriptions';
 import { INDEXABLE_ROBOTS } from '@/lib/seo';
 import { articleImage } from '@/lib/article-images';
 
-export const CATEGORY_PAGE_SIZE = 24;
+// 12/07 되돌림: 한 쪽 24편 쪽 나누기(#416)를 끄고 예전처럼 1쪽에 카테고리 글 전부를 그린다.
+// (#416 직후 11/26부터 비영어 구글 노출 급락 — 원인 배제용 되돌림. 2쪽 이후 주소는 엣지에서 1쪽으로 308.)
+export const CATEGORY_PAGE_SIZE = Number.MAX_SAFE_INTEGER;
 export const ROUTE_LANGS = ['ko', 'en', 'ja', 'zh', 'zh-tw', 'es', 'pt-br', 'id', 'de', 'fr'] as const;
 type RouteLang = (typeof ROUTE_LANGS)[number];
 

@@ -153,6 +153,9 @@ async function blogRedirect(path) {
   if (lc && lc[1] !== lc[1].toLowerCase() && D.blogLangs.indexOf(lc[1].toLowerCase()) !== -1) {
     return `/blog/${lc[1].toLowerCase()}${lc[2] || ''}`;
   }
+  // 카테고리 2쪽 이후(/blog/<lang>/category/<slug>/page/<n>)는 12/07 쪽 나누기를 되돌리며 없앴다 → 1쪽으로.
+  const cp = /^\/blog\/([a-z-]+)\/category\/([a-z0-9-]+)\/page\/[^/]+$/.exec(path);
+  if (cp) return `/blog/${cp[1]}/category/${cp[2]}`;
   for (let i = 0; i < D.junk.length; i++) {
     const m = new RegExp(D.junk[i][0], 'i').exec(path);
     if (m) return D.junk[i][1].replace(/\$(\d)/g, (_, n) => m[n]);
