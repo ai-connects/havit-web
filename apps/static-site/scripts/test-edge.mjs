@@ -21,6 +21,14 @@ for (const [p, want] of [['/blog/EN', '/blog/en'], ['/blog/pt-BR', '/blog/pt-br'
   if (want ? !(r.statusCode === 308 && got === `https://www.aihavit.com${want}`) && got !== want : r.statusCode) fails.push({ test: 'lang-case', p, want, got, status: r.statusCode })
 }
 
+// ── 0b. 카테고리 2쪽 이후 → 1쪽 308 (쪽 나누기 되돌림) ──
+for (const [p, want] of [['/blog/de/category/sleep-and-recovery/page/2', '/blog/de/category/sleep-and-recovery'], ['/blog/zh-tw/category/diet-and-nutrition/page/5', '/blog/zh-tw/category/diet-and-nutrition']]) {
+  const r = await edge.handler({ request: { uri: p, querystring: {}, headers: { host: { value: 'www.aihavit.com' } }, cookies: {} } })
+  const got = r.statusCode ? r.headers.location.value : null
+  checked++
+  if (!(r.statusCode === 308 && (got === `https://www.aihavit.com${want}` || got === want))) fails.push({ test: 'category-page-n', p, want, got, status: r.statusCode })
+}
+
 // ── 1·2. middleware ──
 const { loadMiddleware } = await import(join(ROOT, 'apps/web/scripts/load-middleware.mjs'))
 const mw = await loadMiddleware()
