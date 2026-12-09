@@ -22,24 +22,20 @@ const PLAY_ID = 'com.aiconnects.havitWellness'
 
 /**
  * 스토어 리뷰 페이지는 나라(스토어)마다 따로다. 주소에 나라가 없으면 미국 스토어로 가서
- * 한국 페이지 방문자가 영어 리뷰를 보게 된다(2026-12-09 대표 지적).
- * 리뷰가 실제로 쌓인 스토어(12/09 평점 수 KR 321·US 171·TW 28·JP 22, 나머지 한 자릿수)만
- * 언어별로 연결하고 나머지 언어는 미국 스토어로 보낸다.
+ * 한국 페이지 방문자도 영어 리뷰를 보게 된다(2026-12-09 대표 지적).
+ * 리뷰가 쌓인 곳은 한국·미국뿐이라(12/09 평점 수 KR 321·US 171, 나머지는 거의 없음)
+ * 한국어 페이지만 한국 스토어로, 나머지 언어는 모두 영어(미국) 스토어로 보낸다(12/09 대표 확정).
  * 아이폰에서는 App Store 앱이 열리며 본인 계정 나라 스토어가 보인다.
  */
-const APPLE_STOREFRONT = { ko: 'kr', ja: 'jp', 'zh-tw': 'tw' }
-const PLAY_GL = { ko: 'KR', ja: 'JP', 'zh-tw': 'TW' }
-const PLAY_HL = { 'zh-cn': 'zh-CN', 'zh-tw': 'zh-TW', nb: 'no' }
+const KOREAN = 'ko'
 
 export function appStoreReviewsUrl(locale) {
-  return `https://apps.apple.com/${APPLE_STOREFRONT[locale] || 'us'}/app/id${APP_ID}?see-all=reviews`
+  return `https://apps.apple.com/${locale === KOREAN ? 'kr' : 'us'}/app/id${APP_ID}?see-all=reviews`
 }
 
-/** Google Play 는 hl(화면 언어)에 맞는 언어 리뷰를 먼저 보여 준다. */
 export function playReviewsUrl(locale) {
-  const hl = PLAY_HL[locale] || LOCALE_META[locale]?.htmlLang || locale
-  const gl = PLAY_GL[locale]
-  return `https://play.google.com/store/apps/details?id=${PLAY_ID}&hl=${hl}${gl ? `&gl=${gl}` : ''}&showAllReviews=true`
+  const q = locale === KOREAN ? 'hl=ko&gl=KR' : 'hl=en&gl=US'
+  return `https://play.google.com/store/apps/details?id=${PLAY_ID}&${q}&showAllReviews=true`
 }
 
 /** 영어 원본 문구. 다른 언어는 src/i18n/<locale>.json 의 같은 키. */
