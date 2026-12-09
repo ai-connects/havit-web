@@ -17,10 +17,6 @@ function init(root) {
   if (!viewport || !track) return
   const L = root.dataset
 
-  // Android 면 「리뷰 모두 보기」를 Google Play 로.
-  const all = root.querySelector('[data-reviews-all]')
-  if (all && /Android/i.test(navigator.userAgent) && L.playUrl) all.href = L.playUrl
-
   // 펼치기 버튼 — 흐름과 상관없이 동작(동작 줄이기 모드 포함).
   let openCount = 0
   track.addEventListener('click', (e) => {

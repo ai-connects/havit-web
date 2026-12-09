@@ -17,8 +17,26 @@ import { LOCALE_META } from './locales.js'
 const HERE = dirname(fileURLToPath(import.meta.url))
 const DATA = JSON.parse(readFileSync(resolve(HERE, '../src/data/store-reviews.json'), 'utf-8'))
 
-export const APP_STORE_REVIEWS = 'https://apps.apple.com/app/id6755166023?see-all=reviews'
-export const PLAY_REVIEWS = 'https://play.google.com/store/apps/details?id=com.aiconnects.havitWellness&showAllReviews=true'
+const APP_ID = '6755166023'
+const PLAY_ID = 'com.aiconnects.havitWellness'
+
+/**
+ * 스토어 리뷰 페이지는 나라(스토어)마다 따로다. 주소에 나라가 없으면 미국 스토어로 가서
+ * 한국 페이지 방문자도 영어 리뷰를 보게 된다(2026-12-09 대표 지적).
+ * 리뷰가 쌓인 곳은 한국·미국뿐이라(12/09 평점 수 KR 321·US 171, 나머지는 거의 없음)
+ * 한국어 페이지만 한국 스토어로, 나머지 언어는 모두 영어(미국) 스토어로 보낸다(12/09 대표 확정).
+ * 아이폰에서는 App Store 앱이 열리며 본인 계정 나라 스토어가 보인다.
+ */
+const KOREAN = 'ko'
+
+export function appStoreReviewsUrl(locale) {
+  return `https://apps.apple.com/${locale === KOREAN ? 'kr' : 'us'}/app/id${APP_ID}?see-all=reviews`
+}
+
+export function playReviewsUrl(locale) {
+  const q = locale === KOREAN ? 'hl=ko&gl=KR' : 'hl=en&gl=US'
+  return `https://play.google.com/store/apps/details?id=${PLAY_ID}&${q}&showAllReviews=true`
+}
 
 /** 영어 원본 문구. 다른 언어는 src/i18n/<locale>.json 의 같은 키. */
 const EN = {
@@ -106,10 +124,12 @@ export function renderStoreReviews(locale, dict = {}) {
     + ` data-label-more="${esc(t('reviews-read-more'))}" data-label-less="${esc(t('reviews-show-less'))}"`
     + ` data-label-orig="${esc(t('reviews-see-original'))}" data-label-hide="${esc(t('reviews-hide-original'))}"`
     + ` data-label-pause="${esc(t('reviews-pause'))}" data-label-play="${esc(t('reviews-play'))}"`
-    + ` data-play-url="${PLAY_REVIEWS}">`
+    + '>'
     + '<div class="reviews__bar">'
     + `<p class="reviews__rating"><span class="reviews__stars" aria-hidden="true">★★★★★</span><span>${esc(t('reviews-rating'))}</span></p>`
-    + `<a class="reviews__all" data-reviews-all href="${APP_STORE_REVIEWS}" target="_blank" rel="noopener">${esc(t('reviews-see-all'))} <span aria-hidden="true">→</span></a>`
+    + `<p class="reviews__all"><span>${esc(t('reviews-see-all'))}</span>`
+    + `<a href="${appStoreReviewsUrl(locale)}" target="_blank" rel="noopener">App Store <span aria-hidden="true">↗</span></a>`
+    + `<a href="${playReviewsUrl(locale)}" target="_blank" rel="noopener">Google Play <span aria-hidden="true">↗</span></a></p>`
     + `<button type="button" class="reviews__pause" data-reviews-pause aria-pressed="false" aria-label="${esc(t('reviews-pause'))}">${pauseIcon}</button>`
     + '</div>'
     + `<div class="reviews__viewport" role="region" aria-label="${esc(t('reviews-region'))}" tabindex="0">`

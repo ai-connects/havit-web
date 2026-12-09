@@ -1435,8 +1435,16 @@ a {
 .reviews__stars,
 .review-card__stars { color: #ffd400; letter-spacing: 2px; }
 .reviews__all {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0;
   font-size: 15px;
   font-weight: 500;
+  color: var(--color-grey-60);
+}
+.reviews__all a {
   color: var(--color-black);
   text-decoration: underline;
   text-underline-offset: 3px;
