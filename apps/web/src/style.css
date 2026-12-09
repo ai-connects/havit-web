@@ -1414,6 +1414,132 @@ a {
   margin-top: 4px;
 }
 
+/* STORE REVIEWS — User Stories 아래 물 흐르듯 흐르는 스토어 실제 리뷰 (2026-12-09, src/reviews.js) */
+.stories { overflow: hidden; }
+.reviews { margin-top: 8px; }
+.reviews__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.reviews__rating {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-black);
+}
+.reviews__stars,
+.review-card__stars { color: #ffd400; letter-spacing: 2px; }
+.reviews__all {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-black);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.reviews__pause {
+  margin-inline-start: auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: var(--color-white);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+.reviews__pause svg { fill: var(--color-black); }
+.reviews__ico-play { display: none; }
+.reviews.is-paused .reviews__ico-pause { display: none; }
+.reviews.is-paused .reviews__ico-play { display: inline; }
+.reviews__viewport {
+  /* 컨테이너 밖 화면 끝까지 */
+  width: 100vw;
+  margin-inline-start: calc(50% - 50vw);
+  margin-top: 28px;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+}
+.reviews__viewport.is-dragging { cursor: grabbing; }
+.reviews__viewport:focus-visible { outline: 2px solid var(--color-black); outline-offset: 4px; }
+.reviews__track {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  width: max-content;
+  padding: 4px 20px 12px;
+  will-change: transform;
+}
+.review-card {
+  flex: none;
+  width: min(360px, 80vw);
+  background: var(--color-white);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  user-select: none;
+}
+.review-card p { margin: 0; }
+.review-card__title { font-size: 16px; font-weight: 700; line-height: 1.35; color: var(--color-black); }
+.review-card__body {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--color-black);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.review-card.is-open .review-card__body { display: block; -webkit-line-clamp: unset; }
+.review-card__more,
+.review-card__orig-btn {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-grey-60);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.review-card__orig-btn { color: var(--color-black); align-self: auto; }
+.review-card__meta { font-size: 13px; color: var(--color-grey-60); margin-top: 4px; }
+.review-card__tr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
+.review-card__pill { background: var(--color-section-grey); border-radius: 999px; padding: 2px 10px; }
+.review-card__orig {
+  border-top: 1px dashed rgba(0, 0, 0, 0.15);
+  padding-top: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-grey-60);
+  white-space: pre-line;
+  text-align: start;
+}
+.review-card__orig-title { font-weight: 700; margin-bottom: 4px !important; }
+/* 동작 줄이기 = 흐르지 않고 손으로 넘기는 가로 목록 */
+.reviews.is-static .reviews__viewport { overflow-x: auto; cursor: auto; scroll-snap-type: x proximity; }
+.reviews.is-static .review-card { scroll-snap-align: start; user-select: text; }
+@media (max-width: 640px) {
+  .reviews__pause { width: 40px; height: 40px; }
+  .reviews__track { gap: 14px; padding-inline: 16px; }
+  .review-card { padding: 20px; }
+}
+
 /* ARTICLES */
 .articles {
   padding: 120px 0;

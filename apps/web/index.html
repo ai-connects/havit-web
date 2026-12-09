@@ -652,9 +652,8 @@
         <div class="container">
           <div class="section-heading reveal">
             <h2 data-i18n="user-stories" class="text-heading-2">User Stories</h2>
-            <p data-i18n="feedback-from-havit-beta-participants" class="text-body-medium section-heading__desc">
-              Reviews from HAVIT users. Individual experiences and results
-              vary.
+            <p data-i18n="reviews-desc" class="text-body-medium section-heading__desc">
+              Real 5-star reviews from the App Store and Google Play. Individual experiences and results vary.
             </p>
           </div>
 
@@ -689,59 +688,12 @@
             </div>
           </article>
 
-          <div class="stories__grid">
-            <article class="story-card reveal">
-              <div class="story-card__stars">
-                <span class="star-icon" aria-hidden="true"></span>
-                <span class="star-icon" aria-hidden="true"></span>
-                <span class="star-icon" aria-hidden="true"></span>
-                <span class="star-icon" aria-hidden="true"></span>
-                <span class="star-icon" aria-hidden="true"></span>
-              </div>
-              <p data-i18n="seeing-more-than-the-scale" class="story-card__quote">
-                "Seeing more than the scale helped me understand what was
-                happening with my body for the first time."
-              </p>
-              <div class="story-card__author">
-                <p data-i18n="jisoo-k-20s" class="text-title-small">Jisoo K. · 20s</p>
-                <p data-i18n="beta-participant" class="text-body-small">Beta Participant</p>
-              </div>
-            </article>
-            <article class="story-card reveal">
-              <div class="story-card__stars">
-                <span class="star-icon" aria-hidden="true"></span>
-                <span class="star-icon" aria-hidden="true"></span>
-                <span class="star-icon" aria-hidden="true"></span>
-                <span class="star-icon" aria-hidden="true"></span>
-                <span class="star-icon" aria-hidden="true"></span>
-              </div>
-              <p data-i18n="the-missions-make-the-app" class="story-card__quote">
-                "The missions make the app feel engaging. I open it daily,
-                and the streak helps me stay consistent."
-              </p>
-              <div class="story-card__author">
-                <p data-i18n="minjun-p-20s" class="text-title-small">Minjun P. · 20s</p>
-                <p data-i18n="beta-participant" class="text-body-small">Beta Participant</p>
-              </div>
-            </article>
-            <article class="story-card reveal">
-              <div class="story-card__stars">
-                <span class="star-icon" aria-hidden="true"></span>
-                <span class="star-icon" aria-hidden="true"></span>
-                <span class="star-icon" aria-hidden="true"></span>
-                <span class="star-icon" aria-hidden="true"></span>
-                <span class="star-icon" aria-hidden="true"></span>
-              </div>
-              <p data-i18n="other-apps-recorded-my-meals" class="story-card__quote">
-                "Other apps recorded my meals. HAVIT helped explain the
-                reason behind the next choice."
-              </p>
-              <div class="story-card__author">
-                <p data-i18n="suyeon-l-30s" class="text-title-small">Suyeon L. · 30s</p>
-                <p data-i18n="beta-participant" class="text-body-small">Beta Participant</p>
-              </div>
-            </article>
-          </div>
+          <!--
+            스토어 실제 5점 리뷰 — 빌드 때 plugins/store-reviews.js 가 언어별 카드로 채운다
+            (데이터 src/data/store-reviews.json, 움직임 src/reviews.js). 2026-12-09 대표 확정:
+            베타 참가자 고정 카드 3개를 대체, 물 흐르듯 흐름(초당 90px), 평점 = 두 스토어 합산 4.8.
+          -->
+          <!-- i18n:store-reviews --><!-- /i18n:store-reviews -->
         </div>
       </section>
 

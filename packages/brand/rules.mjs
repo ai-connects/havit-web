@@ -48,6 +48,16 @@ export const ALLOW = [
     rule: 'ko-habit',
     reason: '이전에 생성된 문서의 옛 표기(하빗)를 알아보는 레거시 인식 정규식과 그 설명 주석',
   },
+  {
+    file: 'apps/web/src/data/store-reviews.json',
+    rule: 'latin-havit',
+    reason: '스토어 실제 리뷰 원문 — 회원이 쓴 표기(Havit)를 고치지 않고 그대로 보여 준다(번역본은 HAVIT)',
+  },
+  {
+    file: 'apps/web/src/data/store-reviews.json',
+    rule: 'ko-habit',
+    reason: '스토어 실제 리뷰 원문 — 회원이 쓴 표기(하빗)를 고치지 않고 그대로 보여 준다',
+  },
 ]
 
 /**

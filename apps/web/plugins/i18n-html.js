@@ -3,6 +3,7 @@ import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ogImageUrl, renderSeoHead } from './structured-data.js'
 import { AFFILIATE_LOCALES, DEFAULT_LOCALE, LOCALE_META, LOCALES } from './locales.js'
+import { injectStoreReviews } from './store-reviews.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const I18N_DIR = resolve(HERE, '../src/i18n')
@@ -464,7 +465,7 @@ export function renderLocale(baseHtml, locale, page = HOME_PAGE) {
     ? { html: baseHtml, missing: 0 }
     : translateBody(baseHtml, dict)
   const withHead = renderLangMenu(translateHead(html, locale, dict, baseHtml, page), locale, page)
-  const out = localizeBlogLinks(injectFooterArticles(localizeArticleCards(withHead, locale), locale), locale)
+  const out = injectStoreReviews(localizeBlogLinks(injectFooterArticles(localizeArticleCards(withHead, locale), locale), locale), locale, dict)
   return { html: localizeLegal(localizeHomeAssets(localizeSocial(localizeImages(out, locale), locale), locale), locale), missing }
 }
 
