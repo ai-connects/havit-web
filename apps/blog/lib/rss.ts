@@ -1,6 +1,7 @@
 import { getAllArticles, resolveContent, articleDates } from '@/lib/articles-v2';
 import { toBcp47, toFullLang } from '@/lib/i18n';
 import { SITE } from '@/lib/site';
+import { routeSlug } from './article-path';
 
 const CHANNEL_TITLE: Record<string, string> = {
   en: 'HAVIT Blog', ko: 'HAVIT 블로그', ja: 'HAVIT ブログ', zh: 'HAVIT 博客', 'zh-tw': 'HAVIT 部落格',
@@ -22,7 +23,7 @@ export function buildRss(lang: string, selfPath: string): string {
     .sort((x, y) => y.d.published.localeCompare(x.d.published))
     .slice(0, 50)
     .map(({ a, r, d }) => {
-      const url = `${SITE}/${lang}/${a.slug}`;
+      const url = `${SITE}/${lang}/${routeSlug(a.slug, lang)}`;
       const summary = r!.content.tldr ?? r!.content.meta_description ?? '';
       return `
     <item>

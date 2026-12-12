@@ -9,6 +9,7 @@ import { articleImage } from '@/lib/article-images';
 import { toFullLang, toBcp47, toHreflangMap } from '@/lib/i18n';
 import { SITE } from '@/lib/site';
 import { INDEXABLE_ROBOTS } from '@/lib/seo';
+import { routeSlug, routeSlugRaw, slugFromRoute } from '@/lib/article-path';
 
 const ROUTE_LANGS = ['ko', 'en', 'ja', 'zh', 'zh-tw', 'es', 'pt-br', 'id', 'de', 'fr'] as const;
 type RouteLang = (typeof ROUTE_LANGS)[number];
@@ -22,7 +23,7 @@ export async function generateStaticParams() {
   for (const a of getAllArticles()) {
     for (const lang of ROUTE_LANGS) {
       const r = resolveContent(a, lang);
-      if (r && !r.fallback) params.push({ lang, slug: a.slug });
+      if (r && !r.fallback) params.push({ lang, slug: routeSlugRaw(a.slug, lang) });
     }
   }
   return params;
@@ -74,7 +75,7 @@ function truncateDescription(full: string | undefined, max = DESC_MAX_LEN): stri
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!ROUTE_LANGS.includes(params.lang as RouteLang)) return { title: 'Not Found — HAVIT Blog' };
-  const article = getArticleBySlug(params.slug);
+  const article = getArticleBySlug(slugFromRoute(params.slug, params.lang) ?? '');
   if (!article) return { title: 'Not Found — HAVIT Blog' };
   const r = resolveContent(article, params.lang);
   if (!r) return { title: 'Not Found — HAVIT Blog' };
@@ -103,9 +104,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // noindex 와 "다른 URL 이 정본" canonical 을 같이 주면 신호가 엇갈린다(Google 은
   // 둘 중 하나를 무시). 폴백 페이지는 noindex 하나로 충분하고, sitemap·hreflang·
   // 언어 스위처(#70) 모두에서 빠져 있어 정본 이전이 필요 없다 → canonical 은 자기 자신.
-  const canonicalUrl = `${SITE}/${params.lang}/${params.slug}`;
+  const canonicalUrl = `${SITE}/${params.lang}/${routeSlug(article.slug, params.lang)}`;
 
-  const ogImage = articleImage(params.slug, article.category) || OG_IMAGE_FALLBACK;
+  const ogImage = articleImage(article.slug, article.category) || OG_IMAGE_FALLBACK;
 
   return {
     title: htmlTitle,
@@ -123,7 +124,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           return rr && !rr.fallback && isLangIndexable(l);
         });
         const map: Record<string, string> = Object.fromEntries(
-          native.map((l) => [l, `${SITE}/${l}/${params.slug}`]),
+          native.map((l) => [l, `${SITE}/${l}/${routeSlug(article.slug, l)}`]),
         );
         // sitemap 은 x-default 를 선언하는데 HTML 은 안 하고 있었다. 같은
         // 클러스터를 두 소스가 다르게 말하면 Google 이 그걸 문제로 잡는다.
@@ -136,7 +137,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: content.title,
       description: fullDescription,
       type: 'article',
-      url: `${SITE}/${params.lang}/${params.slug}`,
+      url: canonicalUrl,
       siteName: 'HAVIT Blog',
       // og:locale 은 `ll_CC` 형식이다. 라우트 코드를 그대로 넣으면
       // `pt-br`·`zh-tw` 같은 값이 나가 파서가 못 읽는다.
@@ -187,7 +188,7 @@ const LANG_SWITCHER_LABEL: Record<RouteLang, string> = {
 
 export default function ArticlePage({ params }: Props) {
   if (!ROUTE_LANGS.includes(params.lang as RouteLang)) notFound();
-  const article = getArticleBySlug(params.slug);
+  const article = getArticleBySlug(slugFromRoute(params.slug, params.lang) ?? '');
   if (!article) notFound();
   const r = resolveContent(article, params.lang);
   if (!r) notFound();
@@ -207,7 +208,7 @@ export default function ArticlePage({ params }: Props) {
     <div className="min-h-screen flex flex-col">
       <Header
         lang={fullLang}
-        currentSlug={params.slug}
+        currentSlug={article.slug}
         availableRoutes={ROUTE_LANGS.filter((l) => availability[l])}
       />
       <main className="flex-1">

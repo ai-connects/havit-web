@@ -4,6 +4,7 @@ import type { ArticleListItem } from '@/lib/articles-v2';
 import { localizedCategory } from '@/lib/category-labels';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { articleImage } from '@/lib/article-images';
+import { routeSlug } from '@/lib/article-path';
 
 interface Props {
   item: ArticleListItem;
@@ -19,7 +20,7 @@ const MIN_READ_LABEL: Record<string, string> = {
 };
 
 export default function ArticleCardV2({ item, shortLang, featured = false, priority = false }: Props) {
-  const href = `/${shortLang}/${item.slug}`;
+  const href = `/${shortLang}/${routeSlug(item.slug, shortLang)}`;
   const dateLocale = shortLang === 'zh-tw' ? 'zh-TW' : shortLang === 'zh' ? 'zh-CN' : shortLang;
   const publishedDate = item.updated_at ? new Date(item.updated_at) : null;
   const minReadLabel = MIN_READ_LABEL[shortLang] ?? 'min read';

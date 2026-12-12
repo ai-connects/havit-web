@@ -24,6 +24,7 @@ import InstallCTA from './InstallCTA';
 import MidArticleCTA from './MidArticleCTA';
 import AboutHavit from './AboutHavit';
 import SocialFollow from './SocialFollow';
+import { routeSlug } from '@/lib/article-path';
 
 /**
  * GLP-1 SEO 허브 아티클 레이아웃.
@@ -613,7 +614,7 @@ export default function HubArticleView({ article, content, shortLang, fallback }
             {related.map((r) => (
               <figure key={r.slug} className="article-card">
                 <Link
-                  href={`/${shortLang}/${r.slug}`}
+                  href={`/${shortLang}/${routeSlug(r.slug, shortLang)}`}
                   className="article-card__media"
                   tabIndex={-1}
                   aria-hidden
@@ -627,7 +628,7 @@ export default function HubArticleView({ article, content, shortLang, fallback }
                   />
                 </Link>
                 <figcaption className="p-4">
-                  <Link href={`/${shortLang}/${r.slug}`} className="text-title-small hover:underline">
+                  <Link href={`/${shortLang}/${routeSlug(r.slug, shortLang)}`} className="text-title-small hover:underline">
                     <CategoryIcon category={r.category} className="mr-1.5" />
                     {r.title}
                   </Link>

@@ -19,6 +19,7 @@ import { toBcp47, toFullLang } from '@/lib/i18n';
 import { PUBLISHER_ORG, DEFAULT_AUTHOR, DEFAULT_REVIEWER, entitySchema } from '@/lib/team';
 import { articleImage } from '@/lib/article-images';
 import { SITE } from '@/lib/site';
+import { routeSlug } from '@/lib/article-path';
 
 interface Props {
   article: ArticleV2;
@@ -72,7 +73,7 @@ function buildPayload(article: ArticleV2, content: ArticleV2LangContent, shortLa
     inLanguage,
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `${SITE}/${shortLang}/${article.slug}`,
+      '@id': `${SITE}/${shortLang}/${routeSlug(article.slug, shortLang)}`,
     },
     articleSection: article.category,
     author: entitySchema(DEFAULT_AUTHOR, shortLang),

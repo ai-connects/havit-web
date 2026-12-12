@@ -33,6 +33,7 @@ for (const [p, want] of [['/blog/de/category/sleep-and-recovery/page/2', '/blog/
 const { loadMiddleware } = await import(join(ROOT, 'apps/web/scripts/load-middleware.mjs'))
 const mw = await loadMiddleware()
 const merged = JSON.parse(readFileSync(join(ROOT, 'apps/blog/lib/merged-redirects.json'), 'utf8'))
+const localizedSlugs = JSON.parse(readFileSync(join(ROOT, 'apps/blog/lib/localized-slugs.json'), 'utf8'))
 const paths = [
   '/', '/blog', '/blog/', '/affiliate/', '/affiliate', '/ko/affiliate/', '/ru/affiliate/', '/zh-cn/affiliate/', '/pt/affiliate/',
   '/en', '/en/', '/zh', '/zh/', '/pt-br', '/pt-br/', '/ko', '/ko/', '/ja/', '/ko/x', '/ko/index.html', '/ko/affiliate',
@@ -96,6 +97,11 @@ for (const l of ['ko', 'en', 'zh-tw', 'xx']) {
   merged.slice(0, 20).forEach((r) => blogPaths.push(`/blog/${l}/${r.from}`))
   blogPaths.push(`/blog/${l}/sleep-hygiene-2026`, `/blog/${l}/glp-1-side-effects2026.`, `/blog/${l}/x-20262026`, `/blog/${l}/x-2026.`,
     `/blog/${l}/abc%EE%85%8D2026.`, `/blog/${l}/tools/bmr2026`, `/blog/${l}/category/sleep2026.`, `/blog/${l}/rss.xml`, `/blog/${l}/page/2`, `/blog/${l}/tools`)
+}
+// 언어별 주소 실험: 그 언어 옛 주소만 이동, 영어·다른 언어 옛 주소는 그대로(null).
+for (const [from, byLang] of Object.entries(localizedSlugs).slice(0, 12)) {
+  for (const l of Object.keys(byLang)) blogPaths.push(`/blog/${l}/${from}`)
+  blogPaths.push(`/blog/en/${from}`, `/blog/fr/${from}`)
 }
 for (const p of blogPaths) {
   checked++

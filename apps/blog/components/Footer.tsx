@@ -7,6 +7,7 @@ import { getArticleBySlug, resolveContent } from '@/lib/articles-v2';
 import { asset, mainSiteHome, storeBadge } from '@/lib/site';
 import { appGuideLabel } from '@/lib/app-guides';
 import { FOLLOW_LABEL, socialLinks } from '@/lib/social';
+import { routeSlug } from '@/lib/article-path';
 
 // BLOG_AUTHORITY v1.0.0 (PRD §5.2.3 / §16.2 F-07 옵션 A) — 인라인 i18n.
 // lib/i18n.ts 미변경 (INV-010, P0-#2 회피). 6 lang 자체포함.
@@ -334,7 +335,7 @@ export default function Footer({ lang }: { lang: LangKey }) {
                     group.key}
                 </p>
                 {links.map((l) => (
-                  <Link key={l.slug} href={`/${l.lang}/${l.slug}`}>
+                  <Link key={l.slug} href={`/${l.lang}/${routeSlug(l.slug, l.lang)}`}>
                     {l.label}
                   </Link>
                 ))}
