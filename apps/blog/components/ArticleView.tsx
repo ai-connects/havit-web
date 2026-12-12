@@ -30,6 +30,7 @@ import SocialFollow from './SocialFollow';
 import { remarkRepairEmphasis } from '@/lib/emphasis';
 import { resolveBlogLink } from '@/lib/internal-links';
 import { bodyDuplicatesTable } from '@/lib/comparison-table';
+import { routeSlug } from '@/lib/article-path';
 
 interface Props {
   article: ArticleV2;
@@ -315,7 +316,7 @@ export default function ArticleView({ article, content, shortLang, fallback }: P
           <div className="post__related-grid">
             {related.map((r) => (
               <figure key={r.slug} className="article-card">
-                <Link href={`/${shortLang}/${r.slug}`} className="article-card__media" tabIndex={-1} aria-hidden>
+                <Link href={`/${shortLang}/${routeSlug(r.slug, shortLang)}`} className="article-card__media" tabIndex={-1} aria-hidden>
                   <Image
                     src={articleImage(r.slug, r.category)}
                     alt={r.title}
@@ -325,7 +326,7 @@ export default function ArticleView({ article, content, shortLang, fallback }: P
                   />
                 </Link>
                 <figcaption className="p-4">
-                  <Link href={`/${shortLang}/${r.slug}`} className="text-title-small hover:underline">
+                  <Link href={`/${shortLang}/${routeSlug(r.slug, shortLang)}`} className="text-title-small hover:underline">
                     <CategoryIcon category={r.category} className="mr-1.5" />
                     {r.title}
                   </Link>

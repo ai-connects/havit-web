@@ -17,6 +17,7 @@ import mergedRedirects from './merged-redirects.json';
 import { getArticleBySlug, resolveContent } from './articles-v2';
 import { BASE_PATH } from './site';
 import { SERVED_ROUTE_LANGS } from './i18n';
+import { routeSlug } from './article-path';
 
 const ROUTE_LANGS = new Set<string>(SERVED_ROUTE_LANGS);
 /** 원고에 라우트가 아닌 언어 코드로 적힌 링크(`/pt/…` — 라우트는 `pt-br`). */
@@ -118,7 +119,7 @@ export function resolveBlogLink(
   const page = pageLang.toLowerCase();
   const target = [page, lang, 'en'].find((l) => native(slug, l));
   if (!target) return { kind: 'dead' };
-  const path = `/${target}/${slug}${suffix}`;
+  const path = `/${target}/${routeSlug(slug, target)}${suffix}`;
   return {
     kind: 'internal',
     path,

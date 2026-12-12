@@ -5,11 +5,12 @@
 import type { Metadata } from 'next';
 import type { Article, ArticleContent } from './types';
 import { type LangKey, SUPPORTED_LANGS, toBcp47, toShortLang, FALLBACK_LANG } from './i18n';
+import { routeSlug } from './article-path';
 
 const SITE = 'https://www.aihavit.com';
 
 export function buildArticleUrl(article: Article, lang: LangKey): string {
-  return `${SITE}/blog/${toShortLang(lang)}/${article.slug}`;
+  return `${SITE}/blog/${toShortLang(lang)}/${routeSlug(article.slug, toShortLang(lang))}`;
 }
 
 export function buildOgImageUrl(article: Article): string {
@@ -26,7 +27,7 @@ export function buildHreflangMap(article: Article): Record<string, string> {
     const c = article.langs[langKey];
     const hasContent = !!(c && c.title);
     if (hasContent || langKey === FALLBACK_LANG) {
-      map[toBcp47(langKey)] = `${SITE}/blog/${toShortLang(langKey)}/${article.slug}`;
+      map[toBcp47(langKey)] = `${SITE}/blog/${toShortLang(langKey)}/${routeSlug(article.slug, toShortLang(langKey))}`;
     }
   }
   map['x-default'] = `${SITE}/blog/en/${article.slug}`;

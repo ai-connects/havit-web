@@ -19,6 +19,7 @@ import { APP_ALTERNATIVE_SLUGS, APP_PICK_SLUGS, appGuideLinks } from '@/lib/app-
 import { INDEXABLE_ROBOTS } from '@/lib/seo';
 import StaticSearch from '@/components/StaticSearch';
 import { STATIC_SEARCH_PARAMS } from '@/lib/static-export/search-params';
+import { routeSlug } from '@/lib/article-path';
 
 // 정적 내보내기(STATIC_EXPORT=1, 정적 호스팅 이전용)에서는 요청마다 렌더하지 못하므로
 // searchParams 를 읽지 않는다. 쪽 번호는 /<lang>/page/<n> 정적 페이지로, 검색(?q=)은
@@ -420,7 +421,7 @@ export default function BlogIndexPage({ params, searchParams: requestSearchParam
               ) : (
                 <div className="post-list">
                   {listItems.map((item, i) => (
-                    <Link key={item.slug} className="post-list__item" href={`${basePath}/${item.slug}`}>
+                    <Link key={item.slug} className="post-list__item" href={`${basePath}/${routeSlug(item.slug, shortLang)}`}>
                       <div className="post-list__item-text">
                         <h3 className="text-title-large">{item.title}</h3>
                         <p className="text-body-medium line-clamp-2">
@@ -489,7 +490,7 @@ export default function BlogIndexPage({ params, searchParams: requestSearchParam
                     <ul className="blog-apps__links">
                       {g.links.map((l) => (
                         <li key={l.slug}>
-                          <Link href={`${basePath}/${l.slug}`} className="blog-categories__item blog-apps__chip">
+                          <Link href={`${basePath}/${routeSlug(l.slug, shortLang)}`} className="blog-categories__item blog-apps__chip">
                             <span className="text-body-medium">{l.label}</span>
                           </Link>
                         </li>

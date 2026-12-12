@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { asset } from '@/lib/site';
+import { routeSlug } from '@/lib/article-path';
 
 export interface FeaturedSlide {
   slug: string;
@@ -111,7 +112,7 @@ export default function FeaturedCarousel({
             <Link
               key={s.slug}
               className={`blog-featured__media ${idx === i ? 'is-active' : ''}`}
-              href={`${basePath}/${s.slug}`}
+              href={`${basePath}/${routeSlug(s.slug, basePath.slice(1))}`}
               aria-hidden={idx !== i}
               tabIndex={idx === i ? undefined : -1}
             >

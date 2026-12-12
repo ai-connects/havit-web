@@ -1,6 +1,8 @@
 // SEO dedup: 301 near-duplicate articles merged into a canonical keeper.
 // Slug-level map (lib/merged-redirects.json); applied across all langs via :lang.
 const mergedRedirects = require('./lib/merged-redirects.json');
+// 언어별 주소 실험(2026-12-12): 그 언어 페이지만 옛 slug → 새 slug(lib/article-path.ts).
+const localizedSlugs = require('./lib/localized-slugs.json');
 
 // lib/site.ts 와 같은 값이어야 한다. 여기는 CJS 라 TS 상수를 못 읽어 중복해 둔다.
 const BASE_PATH = '/blog';
@@ -96,7 +98,16 @@ const nextConfig = {
       },
     ];
 
-    return [...root, ...junkSuffix, ...merged, ...legacyMerged, ...legacyHost];
+    // 언어별 주소 실험 글은 그 언어 옛 주소 → 새 주소(인코딩). 병합 규칙보다 먼저.
+    const localized = Object.entries(localizedSlugs).flatMap(([from, byLang]) =>
+      Object.entries(byLang).map(([lang, to]) => ({
+        source: `/${lang}/${from}`,
+        destination: `/${lang}/${encodeURIComponent(to)}`,
+        permanent: true,
+      })),
+    );
+
+    return [...root, ...junkSuffix, ...localized, ...merged, ...legacyMerged, ...legacyHost];
   },
   images: {
     remotePatterns: [

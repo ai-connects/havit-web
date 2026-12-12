@@ -10,6 +10,7 @@
 import type { ArticleV2 } from '@/lib/articles-v2';
 import { categoryByValue } from '@/lib/i18n';
 import { SITE } from '@/lib/site';
+import { routeSlug } from '@/lib/article-path';
 
 interface Props {
   article: ArticleV2;
@@ -41,14 +42,14 @@ export default function BreadcrumbJsonLd({ article, content, shortLang }: Props)
       '@type': 'ListItem',
       position: 3,
       name: content.title,
-      item: `${SITE}/${shortLang}/${article.slug}`,
+      item: `${SITE}/${shortLang}/${routeSlug(article.slug, shortLang)}`,
     });
   } else {
     items.push({
       '@type': 'ListItem',
       position: 2,
       name: content.title,
-      item: `${SITE}/${shortLang}/${article.slug}`,
+      item: `${SITE}/${shortLang}/${routeSlug(article.slug, shortLang)}`,
     });
   }
 

@@ -44,6 +44,15 @@ async function merged(slug) {
   }
 }
 
+// 언어별 주소 실험(apps/blog/lib/localized-slugs.json): 그 언어 옛 slug → 새 slug(인코딩된 값).
+async function localized(lang, slug) {
+  try {
+    return await kvs.get(`l:${lang}/${slug}`);
+  } catch (e) {
+    return null;
+  }
+}
+
 // ── apps/web/middleware.js 이식(scripts/test-edge.mjs 가 원본과 결과를 대조한다) ──
 function toLocale(tag) {
   if (has(D.locales, tag)) return tag;
@@ -162,6 +171,8 @@ async function blogRedirect(path) {
   }
   const m = /^\/blog\/([^/]+)\/([^/]+)$/.exec(path);
   if (m) {
+    const lo = await localized(m[1], m[2]);
+    if (lo) return `/blog/${m[1]}/${lo}`;
     const to = await merged(m[2]);
     if (to) return `/blog/${m[1]}/${to}`;
   }

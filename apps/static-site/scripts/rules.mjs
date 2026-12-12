@@ -68,6 +68,9 @@ export async function loadNextRedirects() {
 export async function buildEdge() {
   const web = readJson('apps/web/vercel.json')
   const merged = readJson('apps/blog/lib/merged-redirects.json')
+  const localized = readJson('apps/blog/lib/localized-slugs.json')
+  const localizedKvs = Object.entries(localized).flatMap(([from, byLang]) =>
+    Object.entries(byLang).map(([lang, to]) => ({ Key: `l:${lang}/${from}`, Value: encodeURIComponent(to) })))
   const mw = read('apps/web/middleware.js')
   const loc = read('apps/web/plugins/locales.js')
 
@@ -86,21 +89,25 @@ export async function buildEdge() {
   // next.config.js redirects() 를 실제로 불러 분류한다.
   const { rules, basePath } = await loadNextRedirects()
   const junk = []
-  let mergedSeen = 0, legacySeen = 0, rootSeen = 0
+  let mergedSeen = 0, legacySeen = 0, rootSeen = 0, localizedSeen = 0
+  const localizedMap = new Map(localizedKvs.map((e) => [e.Key.slice(2), e.Value]))
   const mergedMap = new Map(merged.map((r) => [r.from, r.to]))
   for (const r of rules) {
     if (r.basePath === false) {
       legacySeen++ // legacyMerged · legacyHost → 함수의 legacy() (test-edge.mjs 가 대조)
       continue
     }
+    // 언어별 주소 실험(/<lang>/<옛 slug> → /<lang>/<새 slug>) → KVS `l:<lang>/<옛 slug>`
+    const loc = /^\/([a-z-]+\/[a-z0-9-]+)$/.exec(r.source)
+    if (loc && localizedMap.has(loc[1]) && r.destination === `/${loc[1].split('/')[0]}/${localizedMap.get(loc[1])}`) { localizedSeen++; continue }
     const lit = /^\/:lang\/([a-z0-9-]+)$/.exec(r.source)
     if (lit && r.destination === `/:lang/${mergedMap.get(lit[1])}`) { mergedSeen++; continue }
     if (r.source === '/' && r.destination === '/ko') { rootSeen++; continue } // /blog 는 미들웨어가 먼저 302
     const { re, names } = toRegex(basePath + r.source)
     junk.push([re, toDest(basePath + r.destination, names)])
   }
-  if (mergedSeen !== merged.length || rootSeen !== 1 || legacySeen !== merged.length + 2) {
-    throw new Error(`next.config.js redirects() 구성이 바뀌었다(merged ${mergedSeen}/${merged.length}, legacy ${legacySeen}, root ${rootSeen}) — buildEdge 분류를 맞출 것`)
+  if (mergedSeen !== merged.length || rootSeen !== 1 || legacySeen !== merged.length + 2 || localizedSeen !== localizedKvs.length) {
+    throw new Error(`next.config.js redirects() 구성이 바뀌었다(merged ${mergedSeen}/${merged.length}, legacy ${legacySeen}, root ${rootSeen}, localized ${localizedSeen}/${localizedKvs.length}) — buildEdge 분류를 맞출 것`)
   }
 
   const list = (re) => (re.exec(mw)?.[1] ?? '').match(/'([^']+)'/g).map((s) => s.slice(1, -1))
@@ -127,7 +134,7 @@ export async function buildEdge() {
     extensionless: ['/blog/api/health', '/.well-known/apple-app-site-association'],
   }
   if (locales.length !== 34 || data.blogLangs.length !== 10) throw new Error('로케일 목록을 못 읽었다')
-  const kvs = merged.map((r) => ({ Key: `m:${r.from}`, Value: r.to }))
+  const kvs = [...merged.map((r) => ({ Key: `m:${r.from}`, Value: r.to })), ...localizedKvs]
   return { data, kvs, counts: { exact: Object.keys(exact).length, patterns: patterns.length, junk: junk.length, kvs: kvs.length } }
 }
 

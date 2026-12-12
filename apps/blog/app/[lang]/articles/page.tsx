@@ -10,6 +10,7 @@ import { ALL_CATEGORIES, categorySlug } from '@/lib/categories';
 import { SITE } from '@/lib/site';
 import { articlesMetaDescription } from '@/lib/meta-descriptions';
 import { INDEXABLE_ROBOTS } from '@/lib/seo';
+import { routeSlug } from '@/lib/article-path';
 
 const OG_IMAGE_URL = `${SITE}/og-card.png`; // 블로그 홈과 같은 카드
 
@@ -164,7 +165,7 @@ export default function AllArticlesPage({ params }: Props) {
                 {s.items.map((item) => (
                   <li key={item.slug} className="text-sm">
                     <Link
-                      href={`${basePath}/${item.slug}`}
+                      href={`${basePath}/${routeSlug(item.slug, shortLang)}`}
                       className="hover:text-primary-700 hover:underline"
                     >
                       {item.title}
