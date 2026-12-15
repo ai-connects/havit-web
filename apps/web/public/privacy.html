@@ -292,6 +292,21 @@
             </table>
             <p><strong>What we do not collect:</strong> attendees, location, notes or description, links, attachments, organizer, calendar names, your calendar account or email address, and event IDs. These are never sent to our servers.</p>
 
+            <h3>1.13 Approximate Location (City) for the AI Assistant</h3>
+            <p>So that your AI assistant can look after you every day, for example by taking the weather into account in your briefings and routine reminders, we keep the city you are in. We keep a city only, never your exact position.</p>
+            <table>
+                <thead>
+                    <tr><th>Purpose of collection and processing</th><th>Data categories</th><th>Collection means</th><th>Legal basis</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>To provide weather-aware AI assistant briefings and routine reminders</td><td>City identifier (and its name), worked out from your approximate (city-level) location</td><td>During onboarding, together with the notification and health permissions, the App asks for approximate location permission. If you allow it, your device converts its approximate location into a city on the device; the coordinates are then discarded and are never sent to or stored on our servers</td><td>Consent</td></tr>
+                    <tr><td>Same as above, if you do not allow location access</td><td>City identifier estimated from your device's time zone and country</td><td>Worked out from the time zone and country settings of your device; no location permission is used</td><td>Legitimate interest in providing the AI assistant you use</td></tr>
+                </tbody>
+            </table>
+            <p><strong>What we do not collect:</strong> GPS coordinates, precise location, location history, or your location in the background. Running routes recorded during a run (Section 1.4) are separate and are not used for this purpose.</p>
+            <p><strong>Weather data:</strong> To get the weather, we send only the city (not your account details or any other personal data) to a weather data provider.</p>
+            <p><strong>Your choices:</strong> You can turn off location access for HAVIT at any time in your device settings (iOS: Settings &gt; Privacy &amp; Security &gt; Location Services; Android: Settings &gt; Apps &gt; HAVIT &gt; Permissions). After that, we use the city estimated from your time zone and country instead. You can also ask us to change or delete your stored city at <a href="mailto:privacy@aihavit.com">privacy@aihavit.com</a>.</p>
+
             <hr>
 
             <h2>2. AI-Powered Features and Third-Party AI Data Sharing</h2>
@@ -306,9 +321,9 @@
                     <tr><th>Provider</th><th>Role</th><th>Purpose</th><th>Data protection</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td>Anthropic, PBC (Claude API) — USA</td><td>Data Processor</td><td>Havi coach conversations, personalized coaching messages, check-in recaps, comments on your logs, food photo and barcode/label analysis, AI running coach cues, AI assistant briefings and schedule-aware suggestions (including calendar data, if you connect a calendar), and text-to-speech</td><td>Anthropic commercial terms and Data Processing Addendum; API data not used for model training</td></tr>
-                    <tr><td>OpenAI, L.L.C. (OpenAI API) — USA</td><td>Data Processor</td><td>Havi coach conversations, personalized coaching messages, check-in recaps, comments on your logs, food photo and barcode/label analysis, AI running coach cues, AI assistant briefings and schedule-aware suggestions (including calendar data, if you connect a calendar), and text-to-speech</td><td>OpenAI API terms and Data Processing Addendum; API data not used for model training</td></tr>
-                    <tr><td>Google LLC (Gemini API) — USA</td><td>Data Processor</td><td>Havi coach conversations, personalized coaching messages, check-in recaps, comments on your logs, food photo and barcode/label analysis, AI running coach cues, AI assistant briefings and schedule-aware suggestions (including calendar data, if you connect a calendar), and text-to-speech</td><td>Google's paid-service API terms and data processing terms; data not used for model training</td></tr>
+                    <tr><td>Anthropic, PBC (Claude API) — USA</td><td>Data Processor</td><td>Havi coach conversations, personalized coaching messages, check-in recaps, comments on your logs, food photo and barcode/label analysis, AI running coach cues, AI assistant briefings and schedule-aware suggestions (including calendar data, if you connect a calendar, and your city), and text-to-speech</td><td>Anthropic commercial terms and Data Processing Addendum; API data not used for model training</td></tr>
+                    <tr><td>OpenAI, L.L.C. (OpenAI API) — USA</td><td>Data Processor</td><td>Havi coach conversations, personalized coaching messages, check-in recaps, comments on your logs, food photo and barcode/label analysis, AI running coach cues, AI assistant briefings and schedule-aware suggestions (including calendar data, if you connect a calendar, and your city), and text-to-speech</td><td>OpenAI API terms and Data Processing Addendum; API data not used for model training</td></tr>
+                    <tr><td>Google LLC (Gemini API) — USA</td><td>Data Processor</td><td>Havi coach conversations, personalized coaching messages, check-in recaps, comments on your logs, food photo and barcode/label analysis, AI running coach cues, AI assistant briefings and schedule-aware suggestions (including calendar data, if you connect a calendar, and your city), and text-to-speech</td><td>Google's paid-service API terms and data processing terms; data not used for model training</td></tr>
                 </tbody>
             </table>
 
@@ -363,6 +378,11 @@
                 <li><strong>Times:</strong> the times, all-day status and time of day of your busy events, how many events are left today, free time between them, and routines whose times overlap them. These are sent when your AI assistant briefing, your check-in focus or your first coach message after setup is written, and, where the feature is available, when you chat with the Havi coach.</li>
                 <li><strong>Event titles:</strong> only if <em>Also read event titles</em> is on (off by default), and only when your AI assistant briefing is written (shortened to 40 characters, with email addresses, phone numbers and links removed). Event titles are not sent for check-in focus, coach chat or your first coach message.</li>
                 <li>Calendar data is used only to write your own messages. AI-written text is checked so that it does not quote your event titles. Attendees, locations and notes are <strong>not</strong> sent.</li>
+            </ul>
+
+            <h4>Category F — City (Section 1.13):</h4>
+            <ul>
+                <li>The name of your city and its weather may be sent when your AI assistant briefing is written. Coordinates are <strong>not</strong> sent.</li>
             </ul>
 
             <h3>2.3 How AI Processing Works</h3>
@@ -478,6 +498,7 @@
                     <tr><td>Havi AI conversations</td><td>Until deletion</td><td>Immediate deletion from our servers; AI provider logs: up to 30 days</td></tr>
                     <tr><td>Food photos (meal logging)</td><td>Until account deletion</td><td>Primary systems: 30 days</td></tr>
                     <tr><td>Calendar data (Section 1.12)</td><td>Only the latest copy is kept and it is overwritten on each sync; deleted automatically 48 hours after it was read from your calendar (checked every hour). Deleted immediately when you disconnect the calendar, revoke the calendar permission or log out. Daily routine time changes based on your calendar are deleted once that day has passed. Event titles are not written to our server logs, and our AI writing service does not store the text it sends to AI providers. Briefings and coach messages written with calendar data (which may show an event's time and, if titles are on, its title) are kept with your Havi AI conversations</td><td>Deleted immediately; Backup systems: 90 days</td></tr>
+                    <tr><td>City for the AI assistant (Section 1.13)</td><td>Until account deletion; replaced when your city changes. Coordinates are never stored</td><td>Primary systems: 30 days; Backup systems: 90 days</td></tr>
                     <tr><td>Challenge verification photos</td><td>Until account deletion</td><td>Primary systems: 30 days; Backup systems: 90 days</td></tr>
                     <tr><td>Analytics data</td><td>N/A</td><td>Anonymized and retained indefinitely</td></tr>
                     <tr><td>Consent records</td><td>Duration of account + 5 years</td><td>Retained for legal compliance</td></tr>
@@ -995,6 +1016,21 @@
                 </tbody>
             </table>
 
+            <p><strong>선택 동의 항목 — 대략 위치(도시 단위):</strong></p>
+            <table>
+                <thead>
+                    <tr><th>항목</th><th>내용</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>수집 항목</td><td>대략 위치로 정한 도시(도시 ID·이름). 위치 권한에 동의하지 않은 경우 기기 시간대·국가로 추정한 도시</td></tr>
+                    <tr><td>수집하지 않는 항목</td><td>좌표(GPS), 정밀 위치, 위치 이력, 백그라운드 위치. 좌표는 기기 안에서 도시로 바꾼 뒤 버리며 서버로 보내거나 저장하지 않음</td></tr>
+                    <tr><td>수집·이용 목적</td><td>날씨 등을 반영한 AI 비서 브리핑·루틴 안내</td></tr>
+                    <tr><td>보유 및 이용 기간</td><td>계정 유지 기간(도시가 바뀌면 새 도시로 대체), 탈퇴 시 주 시스템 30일·백업 90일 이내 파기</td></tr>
+                    <tr><td>처리 위탁·국외 이전</td><td>브리핑 작성 시 도시 이름이 Anthropic·OpenAI·Google(미국)에 전송될 수 있음. 날씨 조회를 위해 날씨 정보 제공업체에는 도시만 전송</td></tr>
+                    <tr><td>거부 권리와 불이익</td><td>위치 권한에 동의하지 않을 수 있으며, 이 경우 시간대·국가로 추정한 도시를 사용하고 다른 기능은 그대로 제공됩니다. 기기 설정에서 언제든지 위치 권한을 끌 수 있습니다.</td></tr>
+                </tbody>
+            </table>
+
             <p><strong>개인정보 보호책임자 (Data Protection Officer):</strong></p>
             <p>성명: 임원호<br>
             직위: 개인정보 보호책임자<br>
@@ -1077,7 +1113,7 @@
                     <tr><td>2.2</td><td>2026.10.17</td><td>AI providers named, any of which may handle any AI feature (Section 2.1); AI consent described as obtained in onboarding; AI running coach tips can be turned off (Section 2.5, 7.3); full Apple HealthKit / Google Health Connect data list and disclosure that this data is stored on our servers and shared with AI providers for coaching (Section 8.1); menstrual cycle and running/location data added; named analytics, attribution and infrastructure providers (Section 6.1, 12); Sign in with Apple data corrected; AI provider retention statement corrected; AI running coach (iPhone and Apple Watch) disclosed</td></tr>
                     <tr><td>2.3</td><td>2026.11.16</td><td>Friend referral program (HAVIT Advocate) added: data collected from Referrers and Referred Friends (Section 1.11), retention (Section 4.1), Referrer data provided to impact.com in the United States with consent, and referral event tracking for Referred Friends (Section 6.5, 11.1, 16.4); impact.com partner program row clarified (Section 6.1)</td></tr>
                     <tr><td>2.4</td><td>2026.12.07</td><td>Users below the age of digital consent for their country may use the Services with parent or guardian consent: minimum ages by country, scope and verification of Guardian consent, Guardian contact details and rights, plain-language summary (Section 10); Guardian data and retention (Section 1.1, 4.1); Guardian identity verification (Section 5.3); Guardian consent for sensitive health data and AI data sharing (Section 7.2, 7.3); children under 14 in Korea (Section 16.4)</td></tr>
-                    <tr><td><strong>2.5</strong></td><td><strong>2026.12.23</strong></td><td><strong>Optional calendar connection for the AI assistant: calendar data collected and not collected, from today up to 7 days ahead, with event titles only if you turn them on (Section 1.12); AI providers and Category E, including which features receive times and which receive titles (Section 2.1, 2.2); consent and disconnection (Section 2.5); 48-hour retention (Section 4.1); device and Google Calendar access, Google token handling and Google API Services User Data Policy Limited Use (Section 8, 8.2); optional consent and processing delegation in Korea (Section 16.4)</strong></td></tr>
+                    <tr><td><strong>2.5</strong></td><td><strong>2026.12.23</strong></td><td><strong>Optional calendar connection for the AI assistant: calendar data collected and not collected, from today up to 7 days ahead, with event titles only if you turn them on (Section 1.12); AI providers and Category E, including which features receive times and which receive titles (Section 2.1, 2.2); consent and disconnection (Section 2.5); 48-hour retention (Section 4.1); device and Google Calendar access, Google token handling and Google API Services User Data Policy Limited Use (Section 8, 8.2); optional consent and processing delegation in Korea (Section 16.4). Approximate location (city level) for the AI assistant: city from approximate location with permission or estimated from time zone and country, coordinates not stored, weather provider receives the city only (Section 1.13, 2.2 Category F, 4.1, 16.4)</strong></td></tr>
                 </tbody>
             </table>
             <p>Previous versions of this Privacy Policy are available upon request at <a href="mailto:privacy@aihavit.com">privacy@aihavit.com</a>.</p>
