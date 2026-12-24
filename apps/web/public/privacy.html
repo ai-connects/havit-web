@@ -78,9 +78,9 @@
             <h1>HAVIT Privacy Policy</h1>
 
             <div class="legal-meta">
-                <p><strong>Version 2.9</strong></p>
-                <p><strong>Effective Date:</strong> 2026.12.21</p>
-                <p><strong>Last Updated:</strong> 2026.12.21</p>
+                <p><strong>Version 3.0</strong></p>
+                <p><strong>Effective Date:</strong> 2026.12.31</p>
+                <p><strong>Last Updated:</strong> 2026.12.24</p>
             </div>
 
             <hr>
@@ -295,20 +295,29 @@
             <p><strong>Marking of events created by Havi:</strong> An event that Havi adds carries a one-line note in your language saying it was added by HAVIT, and an identifier that lets the App recognize the event again (an event URL on iOS, an app identifier on Android). These markings stay only in your calendar and are not sent to our servers. The App keeps the list of IDs of events that Havi created only on your device. Records of event additions, deletions and moves are kept until you delete your account (Section 4.1); the event data itself is still deleted after 48 hours.</p>
             <p><strong>Attendee (third-party) information:</strong> Attendees of your events may be other people, so we process only what is needed to look after your schedule: attendee names (or the number of attendees if there are no names). Attendee names are used only for the AI to understand what kind of event it is and are not written into your briefing; they are not used for any other purpose or shared with third parties, and they are deleted after the retention period below (48 hours).</p>
 
-            <h3>1.13 Location (District Level) for the AI Assistant</h3>
-            <p>So that your AI assistant can look after you every day, for example by taking the weather into account in your briefings and routine reminders, we keep the area you are in at district level (for example, Dongjak-gu, Seoul; Shinjuku, Tokyo; or Da'an, Taipei — the equivalent administrative district in Korea, Japan and Taiwan, or the city in other countries). We keep the district only, never your neighbourhood, street or exact position.</p>
+            <h3>1.13 Location for the AI Assistant</h3>
+            <p>So that your AI assistant can take the weather into account in your briefings and routine reminders, and so that your coach can recommend places near you and give you personalised coaching based on your schedule and daily patterns, if you allow location permission we store on our servers (1) the area you are in at district level (for example, Dongjak-gu, Seoul; Shinjuku, Tokyo; or Da'an, Taipei — the equivalent administrative district in Korea, Japan and Taiwan, or the city in other countries) and (2) your device's precise location (latitude, longitude, accuracy and time of measurement) while you are using the App.</p>
             <table>
                 <thead>
                     <tr><th>Purpose of collection and processing</th><th>Data categories</th><th>Collection means</th><th>Legal basis</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td>To provide weather-aware AI assistant briefings and routine reminders</td><td>Area identifier at district level (and its name), worked out from your location</td><td>During onboarding, together with the notification and health permissions, the App asks for location permission. If you allow it, your device uses its location (precise coordinates) only on the device to find the nearest district and sends only the district identifier to our servers; the coordinates are then discarded and are never sent to or stored on our servers</td><td>Consent</td></tr>
-                    <tr><td>Same as above, if you do not allow location access</td><td>City identifier estimated from your device's time zone and country</td><td>Worked out from the time zone and country settings of your device; no location permission is used</td><td>Legitimate interest in providing the AI assistant you use</td></tr>
+                    <tr><td>To provide weather-aware AI assistant briefings and routine reminders</td><td>Area identifier at district level (and its name), worked out from your location</td><td>During onboarding, together with the notification and health permissions, the App asks for location permission. If you allow it, your device converts its location to the nearest district and sends the district identifier to our servers</td><td>Consent</td></tr>
+                    <tr><td>To let your coach recommend places near you and give personalised coaching based on your schedule and daily patterns</td><td>Precise location (latitude, longitude, accuracy (error radius) and time of measurement) and the neighbourhood name converted from those coordinates</td><td>If you allow location permission, the App sends it to our servers only while you are using the App: when you send a message to your coach (at most once every 2 minutes) and when you open the home screen or return to the App (at most once every 5 minutes). Our servers keep only your most recent location and replace it when a new one arrives</td><td>Consent</td></tr>
+                    <tr><td>Same as the weather briefings, if you do not allow location access</td><td>City identifier estimated from your device's time zone and country</td><td>Worked out from the time zone and country settings of your device; no location permission is used</td><td>Legitimate interest in providing the AI assistant you use</td></tr>
                 </tbody>
             </table>
-            <p><strong>What we do not collect:</strong> GPS coordinates, precise location (the precise location your device gets with the location permission is used only on the device to pick your district), location history, or your location in the background. Running routes recorded during a run (Section 1.4) are separate and are not used for this purpose.</p>
-            <p><strong>Weather data:</strong> To get the weather, we send only the representative coordinates of your district (not your account details or any other personal data) to a weather data provider.</p>
-            <p><strong>Your choices:</strong> You can turn off location access for HAVIT at any time in your device settings (iOS: Settings &gt; Privacy &amp; Security &gt; Location Services; Android: Settings &gt; Apps &gt; HAVIT &gt; Permissions). After that, we use the city estimated from your time zone and country instead. You can also ask us to change or delete your stored area at <a href="mailto:privacy@aihavit.com">privacy@aihavit.com</a>.</p>
+            <p><strong>What we do not collect:</strong> your location in the background (when you are not using the App) or an accumulated history of your past locations. Running routes recorded during a run (Section 1.4, including background location during a run) are separate and are not used for this purpose.</p>
+            <p><strong>Disclosure and international transfer of location data:</strong></p>
+            <ul>
+                <li><strong>Google (Google Maps Platform, USA):</strong> we send coordinates to convert them into a neighbourhood name (reverse geocoding), to search for nearby places and to provide directions.</li>
+                <li><strong>Anthropic (USA):</strong> coordinates, the neighbourhood name and the time of measurement are sent when your coach's reply is written (Section 2.2, Category F).</li>
+                <li><strong>Web search providers:</strong> when your coach searches the web, the search query may include your neighbourhood name.</li>
+                <li><strong>Weather data provider:</strong> to get the weather, we send only the representative coordinates of your district.</li>
+            </ul>
+            <p>We do not send your account details, such as your name or email address, to Google, web search providers or the weather data provider.</p>
+            <p><strong>Retention and deletion:</strong> We keep your area and precise location until you delete your account (Section 4.1). If you withdraw location permission or your consent to location data, we delete your stored precise location immediately. Records of the use and disclosure of location data are kept for 1 year (Section 4.2).</p>
+            <p><strong>Your choices:</strong> You can turn off location access for HAVIT at any time in your device settings (iOS: Settings &gt; Privacy &amp; Security &gt; Location Services; Android: Settings &gt; Apps &gt; HAVIT &gt; Permissions). When you do, we delete your stored precise location immediately, stop collecting it, and use the city estimated from your time zone and country as your area instead. You can also ask us to change or delete your stored area and location at <a href="mailto:privacy@aihavit.com">privacy@aihavit.com</a>.</p>
 
             <hr>
 
@@ -324,7 +333,7 @@
                     <tr><th>Provider</th><th>Role</th><th>Purpose</th><th>Data protection</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td>Anthropic, PBC (Claude API) — USA</td><td>Data Processor</td><td>Havi coach conversations, personalized coaching messages, check-in recaps, comments on your logs, food photo and barcode/label analysis, AI running coach cues, AI assistant briefings and schedule-aware suggestions (including calendar data, if you connect a calendar, and your district-level area), and text-to-speech</td><td>Anthropic commercial terms and Data Processing Addendum; API data not used for model training</td></tr>
+                    <tr><td>Anthropic, PBC (Claude API) — USA</td><td>Data Processor</td><td>Havi coach conversations, personalized coaching messages, check-in recaps, comments on your logs, food photo and barcode/label analysis, AI running coach cues, AI assistant briefings and schedule-aware suggestions (including calendar data, if you connect a calendar, and your district-level area), location-aware coach replies such as nearby place recommendations (including the coordinates and neighbourhood name of your current location, if you allow location permission), and text-to-speech</td><td>Anthropic commercial terms and Data Processing Addendum; API data not used for model training</td></tr>
                     <tr><td>OpenAI, L.L.C. (OpenAI API) — USA</td><td>Data Processor</td><td>Havi coach conversations, personalized coaching messages, check-in recaps, comments on your logs, food photo and barcode/label analysis, AI running coach cues, AI assistant briefings and schedule-aware suggestions (including calendar data, if you connect a calendar, and your district-level area), and text-to-speech</td><td>OpenAI API terms and Data Processing Addendum; API data not used for model training</td></tr>
                     <tr><td>Google LLC (Gemini API) — USA</td><td>Data Processor</td><td>Havi coach conversations, personalized coaching messages, check-in recaps, comments on your logs, food photo and barcode/label analysis, AI running coach cues, AI assistant briefings and schedule-aware suggestions (including calendar data, if you connect a calendar, and your district-level area), and text-to-speech</td><td>Google's paid-service API terms and data processing terms; data not used for model training</td></tr>
                 </tbody>
@@ -383,9 +392,10 @@
                 <li>Calendar data is used only to write your own messages. While details are on, the briefing's event list and event cards may show the event title, the location and one line on what to prepare taken from the notes; attendee names are not shown. Our server checks check-in focus text so that it does not copy your event titles (for check-in focus, titles are used only for this check and are not sent to AI providers). For reminders before a meal event, our server uses the title to tell whether the event is a meal, and the reminder text does not include the title. Attendees' email addresses are <strong>not</strong> sent.</li>
             </ul>
 
-            <h4>Category F — Area (District Level) (Section 1.13):</h4>
+            <h4>Category F — Location (Section 1.13):</h4>
             <ul>
-                <li>The name of your area (district) and its weather may be sent when your AI assistant briefing is written. Coordinates are <strong>not</strong> sent.</li>
+                <li>The name of your area (district) and its weather may be sent when your AI assistant briefing is written.</li>
+                <li>If you allow location permission, your current location (neighbourhood name, coordinates (latitude, longitude and accuracy), time of measurement and how long ago it was measured) is sent to Anthropic when your coach's reply is written. When your coach uses web search, the search query may include your neighbourhood name.</li>
             </ul>
 
             <h3>2.3 How AI Processing Works</h3>
@@ -503,7 +513,7 @@
                     <tr><td>Food photos (meal logging)</td><td>Until account deletion</td><td>Primary systems: 30 days</td></tr>
                     <tr><td>Calendar data (Section 1.12)</td><td>Only the latest copy is kept and it is overwritten on each sync; deleted automatically 48 hours after it was read from your calendar (checked every hour). Deleted immediately when you disconnect the calendar, revoke the calendar permission or log out; stored details (title, location, notes, attendees) are deleted immediately when you turn event details off. Daily routine time changes based on your calendar are deleted once that day has passed. Event details are not written to our server logs, and our AI writing service does not store the text it sends to AI providers. Briefings and coach messages written with calendar data (which may show an event's time and, if details are on (on by default), its title, location and what to prepare) are kept with your Havi AI conversations</td><td>Deleted immediately; Backup systems: 90 days</td></tr>
                     <tr><td>Records of calendar event additions, deletions and moves (Section 1.12; no event titles, contents or event IDs)</td><td>Until account deletion</td><td>Primary systems: 30 days; Backup systems: 90 days</td></tr>
-                    <tr><td>Area (district level) for the AI assistant (Section 1.13)</td><td>Until account deletion; replaced when your area changes. Coordinates are never stored</td><td>Primary systems: 30 days; Backup systems: 90 days</td></tr>
+                    <tr><td>Location for the AI assistant — area (district level) and precise location (Section 1.13)</td><td>Until account deletion; replaced when a new value arrives, so only the most recent value is kept. If you withdraw location permission or your consent to location data, the precise location is deleted immediately</td><td>Primary systems: 30 days; Backup systems: 90 days</td></tr>
                     <tr><td>Challenge verification photos</td><td>Until account deletion</td><td>Primary systems: 30 days; Backup systems: 90 days</td></tr>
                     <tr><td>Analytics data</td><td>N/A</td><td>Anonymized and retained indefinitely</td></tr>
                     <tr><td>Consent records</td><td>Duration of account + 5 years</td><td>Retained for legal compliance</td></tr>
@@ -525,6 +535,7 @@
                     <tr><td>Payment Records</td><td>5 years</td><td>E-Commerce Act</td></tr>
                     <tr><td>Consumer Complaints</td><td>3 years</td><td>E-Commerce Act</td></tr>
                     <tr><td>Login/Access Records</td><td>3 months</td><td>Network Act</td></tr>
+                    <tr><td>Records of the use and disclosure of location data (Section 1.13)</td><td>1 year</td><td>Act on the Protection, Use, etc. of Location Information</td></tr>
                 </tbody>
             </table>
 
@@ -576,14 +587,15 @@
                 </thead>
                 <tbody>
                     <tr><td>Amazon Web Services (Seoul region, Republic of Korea; some storage in the USA)</td><td>Data Processor</td><td>Cloud infrastructure and data storage, including data synced from Apple HealthKit / Google Health Connect</td><td>All data (encrypted at rest and in transit)</td></tr>
-                    <tr><td>Anthropic (USA)</td><td>Data Processor</td><td>AI-powered features (see Section 2.1)</td><td>See Section 2.2 (Categories A–D)</td></tr>
+                    <tr><td>Anthropic (USA)</td><td>Data Processor</td><td>AI-powered features (see Section 2.1)</td><td>See Section 2.2 (Categories A–D; and Category F current location — coordinates and neighbourhood name — if you allow location permission)</td></tr>
                     <tr><td>OpenAI (USA)</td><td>Data Processor</td><td>AI-powered features (see Section 2.1)</td><td>See Section 2.2 (Categories A–D)</td></tr>
                     <tr><td>Google (USA)</td><td>Data Processor</td><td>AI-powered features (see Section 2.1)</td><td>See Section 2.2 (Categories A–D)</td></tr>
                     <tr><td>Google Firebase (USA)</td><td>Data Processor</td><td>Authentication, push notifications, crash reporting, app integrity checks, app analytics (Google Analytics for Firebase)</td><td>User ID, device identifiers, push token, app usage events, crash logs (no health measurements)</td></tr>
                     <tr><td>Sentry (USA)</td><td>Data Processor</td><td>Server error monitoring</td><td>Error logs, which may include user ID</td></tr>
                     <tr><td>AppsFlyer (Israel/USA), Meta (Facebook SDK, USA)</td><td>Data Processor</td><td>Install attribution and measurement of our advertising campaigns</td><td>Device and advertising identifiers (only with your permission where required, e.g. Apple's App Tracking Transparency), install and purchase events (no health data)</td></tr>
                     <tr><td>impact.com (USA)</td><td>Data Processor</td><td>Partner (affiliate) program tracking and payouts for creators and partners who promote HAVIT. The member friend referral program is described separately in Section 6.5</td><td>Referral identifiers, subscription purchase and refund events (no health data)</td></tr>
-                    <tr><td>Google Maps Platform (USA)</td><td>Data Processor</td><td>Displaying maps for running routes</td><td>Map area being displayed</td></tr>
+                    <tr><td>Google Maps Platform (USA)</td><td>Data Processor</td><td>Displaying maps for running routes; reverse geocoding (coordinates to neighbourhood name), place search and directions for the AI assistant (Section 1.13)</td><td>Map area being displayed; precise location coordinates (Section 1.13)</td></tr>
+                    <tr><td>Web search providers</td><td>Data Processor</td><td>Web search by your coach</td><td>Search queries (may include your neighbourhood name, Section 1.13)</td></tr>
                     <tr><td>Payment processors (e.g., Stripe, Apple IAP, Google Play Billing)</td><td>Data Processor / Controller</td><td>Subscription and payment processing</td><td>Payment details (not health data)</td></tr>
                     <tr><td>Email delivery providers</td><td>Data Processor</td><td>Transactional and marketing emails</td><td>Email address, name</td></tr>
                     <tr><td>Analytics providers (Google Analytics)</td><td>Data Processor</td><td>Service improvement</td><td>App usage events linked to a pseudonymous user ID (no health measurements)</td></tr>
@@ -808,6 +820,7 @@
                 <li>Collection of sensitive health data (Section 7.2)</li>
                 <li>Sharing data with AI service providers and transferring it outside the user's country (Section 2, Section 7.3, Section 11)</li>
                 <li>Collection of location data while the user records a run (Section 1.4)</li>
+                <li>Collection of location data for the AI assistant (Section 1.13)</li>
                 <li>Receiving marketing messages, which is optional and asked separately</li>
             </ul>
 
@@ -840,7 +853,7 @@
             <p>Your data may be processed in:</p>
             <ul>
                 <li>Republic of Korea (primary data center: Amazon Web Services, Seoul region)</li>
-                <li>United States (AI service providers: Anthropic, OpenAI, Google; cloud infrastructure: AWS; referral and partner program platform: impact.com)</li>
+                <li>United States (AI service providers: Anthropic, OpenAI, Google; cloud infrastructure: AWS; referral and partner program platform: impact.com; maps, reverse geocoding and place search: Google Maps Platform; web search providers)</li>
                 <li>Other locations as necessary for service delivery</li>
             </ul>
 
@@ -979,7 +992,7 @@
             </ul>
 
             <p><strong>만 14세 미만 아동의 개인정보 처리 (Children under 14):</strong></p>
-            <p>개인정보 보호법 제22조의2에 따라, 당사는 만 14세 미만 아동의 개인정보를 처리하기 전에 법정대리인의 동의를 받고, 법정대리인이 동의하였는지를 확인합니다. 동의를 받기 위하여 필요한 법정대리인의 성명과 연락처는 아동으로부터 직접 수집하며, 동의가 5일 이내에 확인되지 않으면 지체 없이 파기합니다. 민감정보(제23조), 국외 이전(제28조의8), 러닝 기록 중 위치정보(「위치정보의 보호 및 이용 등에 관한 법률」 제25조)에 대한 동의도 법정대리인으로부터 받습니다. 법정대리인은 아동의 개인정보에 대한 열람, 정정·삭제, 처리정지 및 동의 철회를 요구할 수 있습니다(제38조). 자세한 내용은 제10조를 참조하십시오.</p>
+            <p>개인정보 보호법 제22조의2에 따라, 당사는 만 14세 미만 아동의 개인정보를 처리하기 전에 법정대리인의 동의를 받고, 법정대리인이 동의하였는지를 확인합니다. 동의를 받기 위하여 필요한 법정대리인의 성명과 연락처는 아동으로부터 직접 수집하며, 동의가 5일 이내에 확인되지 않으면 지체 없이 파기합니다. 민감정보(제23조), 국외 이전(제28조의8), 러닝 기록 중 위치정보와 AI 비서의 위치정보(「위치정보의 보호 및 이용 등에 관한 법률」 제25조)에 대한 동의도 법정대리인으로부터 받습니다. 법정대리인은 아동의 개인정보에 대한 열람, 정정·삭제, 처리정지 및 동의 철회를 요구할 수 있습니다(제38조). 자세한 내용은 제10조를 참조하십시오.</p>
 
             <p><strong>민감정보 처리 (Sensitive Information Processing):</strong></p>
             <p>개인정보보호법 제23조에 따라, 당사는 귀하의 건강정보(민감정보)를 수집하기 전에 별도의 동의를 받습니다.</p>
@@ -1023,18 +1036,18 @@
                 </tbody>
             </table>
 
-            <p><strong>선택 동의 항목 — 위치(시·군·구 단위):</strong></p>
+            <p><strong>선택 동의 항목 — 위치(AI 비서: 시·군·구 단위 지역 및 정밀 위치):</strong></p>
             <table>
                 <thead>
                     <tr><th>항목</th><th>내용</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td>수집 항목</td><td>위치로 정한 시·군·구 단위 지역(지역 ID·이름. 국가별로 같은 수준의 행정구역, 그 밖의 나라는 도시 단위). 위치 권한에 동의하지 않은 경우 기기 시간대·국가로 추정한 도시</td></tr>
-                    <tr><td>수집하지 않는 항목</td><td>좌표(GPS), 정밀 위치, 위치 이력, 백그라운드 위치. 위치 권한으로 얻은 정밀 위치(좌표)는 기기 안에서만 써서 가장 가까운 시·군·구로 바꾼 뒤 버리며, 서버에는 시·군·구 지역 ID만 보내고 좌표는 보내거나 저장하지 않음</td></tr>
-                    <tr><td>수집·이용 목적</td><td>날씨 등을 반영한 AI 비서 브리핑·루틴 안내</td></tr>
-                    <tr><td>보유 및 이용 기간</td><td>계정 유지 기간(지역이 바뀌면 새 지역으로 대체), 탈퇴 시 주 시스템 30일·백업 90일 이내 파기</td></tr>
-                    <tr><td>처리 위탁·국외 이전</td><td>브리핑 작성 시 지역(시·군·구) 이름이 Anthropic·OpenAI·Google(미국)에 전송될 수 있음. 날씨 조회를 위해 날씨 정보 제공업체에는 시·군·구 단위 지역의 대표 좌표만 전송</td></tr>
-                    <tr><td>거부 권리와 불이익</td><td>위치 권한에 동의하지 않을 수 있으며, 이 경우 시간대·국가로 추정한 도시를 사용하고 다른 기능은 그대로 제공됩니다. 기기 설정에서 언제든지 위치 권한을 끌 수 있습니다.</td></tr>
+                    <tr><td>수집 항목</td><td>① 위치로 정한 시·군·구 단위 지역(지역 ID·이름. 국가별로 같은 수준의 행정구역, 그 밖의 나라는 도시 단위). 위치 권한에 동의하지 않은 경우 기기 시간대·국가로 추정한 도시 ② 위치 권한을 허용한 경우 앱 사용 중의 정밀 위치(위도·경도·정확도·측정 시각)와 그 좌표로 변환한 동네 이름 — 코치에게 메시지를 보낼 때(최대 2분에 1회), 홈에 들어오거나 앱으로 돌아올 때(최대 5분에 1회) 수집하며, 가장 최근 위치만 보관</td></tr>
+                    <tr><td>수집하지 않는 항목</td><td>백그라운드 위치(앱을 쓰지 않을 때의 위치), 지난 위치의 누적 이력. 러닝 기록 중 위치(제1.4조)는 별도</td></tr>
+                    <tr><td>수집·이용 목적</td><td>날씨 등을 반영한 AI 비서 브리핑·루틴 안내, 코치의 주변 장소 추천, 일정·생활 패턴에 맞춘 개인 맞춤 코칭</td></tr>
+                    <tr><td>보유 및 이용 기간</td><td>회원 탈퇴 시까지(지역·정밀 위치는 새 값으로 대체), 탈퇴 시 주 시스템 30일·백업 90일 이내 파기. 위치 권한 또는 동의를 철회하면 정밀 위치는 즉시 파기하고 지역은 시간대·국가로 추정한 도시로 대체. 위치정보 이용·제공사실 확인자료는 1년 보관</td></tr>
+                    <tr><td>처리 위탁·국외 이전</td><td>Google(Google Maps Platform, 미국): 주소 변환·장소 검색·경로 안내를 위해 좌표 전송. Anthropic(미국): 코치 답 생성 시 좌표·동네 이름·측정 시각 전송. 웹 검색 제공업체: 코치가 웹 검색을 할 때 검색어에 동네 이름이 들어갈 수 있음. 브리핑 작성 시 지역(시·군·구) 이름이 Anthropic·OpenAI·Google(미국)에 전송될 수 있음. 날씨 조회를 위해 날씨 정보 제공업체에는 시·군·구 단위 지역의 대표 좌표만 전송. 이전 시점·방법: 해당 기능을 이용할 때 암호화된 네트워크로 전송</td></tr>
+                    <tr><td>거부 권리와 불이익</td><td>위치 권한에 동의하지 않을 수 있으며, 이 경우 시간대·국가로 추정한 도시를 사용하고 주변 장소 추천처럼 지금 위치가 필요한 답은 덜 정확할 수 있으나 다른 기능은 그대로 제공됩니다. 기기 설정에서 언제든지 위치 권한을 끌 수 있으며, 끄면 저장된 정밀 위치를 즉시 파기합니다.</td></tr>
                 </tbody>
             </table>
 
@@ -1050,9 +1063,11 @@
                 </thead>
                 <tbody>
                     <tr><td>Amazon Web Services</td><td>클라우드 인프라 및 데이터 저장</td><td>aws.amazon.com</td></tr>
-                    <tr><td>Anthropic</td><td>AI 코칭 대화·메시지 생성, AI 비서 브리핑 작성(캘린더 연결 시 일정 정보 포함), 음식 사진·바코드 분석, 러닝 코치 음성 생성 (세 수탁사가 모든 AI 기능을 나누어 처리)</td><td>anthropic.com</td></tr>
+                    <tr><td>Anthropic</td><td>AI 코칭 대화·메시지 생성, AI 비서 브리핑 작성(캘린더 연결 시 일정 정보 포함), 음식 사진·바코드 분석, 러닝 코치 음성 생성 (세 수탁사가 모든 AI 기능을 나누어 처리); 코치 답 생성 시 현재 위치(좌표·동네 이름) 처리</td><td>anthropic.com</td></tr>
                     <tr><td>OpenAI</td><td>AI 코칭 대화·메시지 생성, AI 비서 브리핑 작성(캘린더 연결 시 일정 정보 포함), 음식 사진·바코드 분석, 러닝 코치 음성 생성 (세 수탁사가 모든 AI 기능을 나누어 처리)</td><td>openai.com</td></tr>
                     <tr><td>Google</td><td>AI 코칭 대화·메시지 생성, AI 비서 브리핑 작성(캘린더 연결 시 일정 정보 포함), 음식 사진·바코드 분석, 러닝 코치 음성 생성 (세 수탁사가 모든 AI 기능을 나누어 처리)</td><td>google.com</td></tr>
+                    <tr><td>Google (Google Maps Platform)</td><td>AI 비서·코치의 주소 변환(좌표 → 동네 이름), 장소 검색, 경로 안내</td><td>google.com</td></tr>
+                    <tr><td>웹 검색 제공업체</td><td>코치의 웹 검색(검색어에 동네 이름이 들어갈 수 있음)</td><td>—</td></tr>
                     <tr><td>Impact Tech, Inc. (impact.com)</td><td>제휴 파트너(크리에이터 등) 프로그램의 성과 집계와 정산 (회원 친구 초대 보상 프로그램은 아래 「개인정보의 제3자 제공」에 따름)</td><td>impact.com</td></tr>
                 </tbody>
             </table>
@@ -1124,7 +1139,8 @@
                     <tr><td>2.6</td><td>2026.12.16</td><td>Calendar event details (title, location, notes, attendee names) are grouped under one setting, <em>Also read event details</em>, which is now on by default: location (including the address), notes (up to 500 characters by whole sentences, meeting passwords removed) and attendee names (no email addresses) are collected; you can turn it off at any time and stored details are deleted right away; this also applies to existing members who connected with the default setting (off), and a choice to turn it off yourself is kept; attendee (third-party) information is kept to a minimum (Section 1.12, 2.5, 16.4); the briefing shows event title, location and what to prepare, and where details are used (writing the briefing, deciding on a reminder before a meal event) and where they are not sent (check-in focus, coach chat, first coach message) (Section 2.2 Category E, 4.1); AI assistant location is now kept at district level (the administrative area of the same level in each country, or the city in other countries); the precise location your device gets with the location permission is used only on the device and only the district identifier is sent to our servers, and the weather provider receives only the district's representative coordinates (Section 1.13, 2.2 Category F, 4.1, 16.4)</td></tr>
                     <tr><td>2.7</td><td>2026.12.17</td><td>The AI assistant can add, delete or move calendar events only when you confirm it in the app's confirmation card (only the chosen occurrence of a repeating event; never invitations or read-only calendars; done on your device, with our servers never accessing your calendar directly; undo right after) (Section 8.2); marking of events created by Havi and records of these changes without event titles, contents or IDs (Sections 1.12, 4.1)</td></tr>
                     <tr><td>2.8</td><td>2026.12.21</td><td>Google Calendar permission named as shown on Google's consent screen (calendar.events.owned) and the calendar read range (up to 30 days before and after today) stated (Sections 1.12, 8.2); Google user data excluded from analytics, attribution and advertising partners, interest-based advertising and staff review of AI conversations (Sections 2.6, 8.2, 12.2)</td></tr>
-                    <tr><td><strong>2.9</strong></td><td><strong>2026.12.21</strong></td><td><strong>Maximum retention by AI providers stated as up to 60 days, depending on the provider (Section 2.4)</strong></td></tr>
+                    <tr><td>2.9</td><td>2026.12.21</td><td>Maximum retention by AI providers stated as up to 60 days, depending on the provider (Section 2.4)</td></tr>
+                    <tr><td><strong>3.0</strong></td><td><strong>2026.12.31</strong></td><td><strong>Location for the AI assistant: if you allow location permission, your precise location (latitude, longitude, accuracy and time of measurement) while you use the App is stored on our servers and used for your coach's nearby place recommendations and personalised coaching based on your schedule and daily patterns (at most once every 2 minutes when you message your coach and once every 5 minutes when you open or return to the home screen; no background location); kept until account deletion and deleted immediately when you withdraw location permission or consent; records of location data use and disclosure kept for 1 year (Section 1.13, Section 2.1, Section 2.2 Category F, Section 4.1, Section 4.2); Google Maps Platform (reverse geocoding, place search, directions), Anthropic (coach replies) and web search providers added as recipients of location data (Section 6.1, Section 11.1, Section 16.4); AI assistant location added to the scope of parental consent (Section 10.2, Section 16.4)</strong></td></tr>
                 </tbody>
             </table>
             <p>Previous versions of this Privacy Policy are available upon request at <a href="mailto:privacy@aihavit.com">privacy@aihavit.com</a>.</p>
@@ -1143,9 +1159,9 @@
                 </thead>
                 <tbody>
                     <tr><td>Document Title</td><td>HAVIT Privacy Policy</td></tr>
-                    <tr><td>Version</td><td>2.9</td></tr>
-                    <tr><td>Effective Date</td><td>2026.12.21</td></tr>
-                    <tr><td>Last Updated</td><td>2026.12.21</td></tr>
+                    <tr><td>Version</td><td>3.0</td></tr>
+                    <tr><td>Effective Date</td><td>2026.12.31</td></tr>
+                    <tr><td>Last Updated</td><td>2026.12.24</td></tr>
                     <tr><td>Approved By</td><td>Havit Inc.</td></tr>
                     <tr><td>Language</td><td>English</td></tr>
                 </tbody>
