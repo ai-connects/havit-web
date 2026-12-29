@@ -6,6 +6,7 @@ import './scenes.js'
 import './motion.js'
 import './panels.js'
 import './images.js'
+import { addImpactParams } from './impact-params.js'
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -96,6 +97,7 @@ if (casesWrap) {
   const landing = new URLSearchParams(location.search)
   const q = new URLSearchParams()
   FORWARD_KEYS.forEach((k) => { if (landing.has(k)) q.set(k, landing.get(k)) })
+  addImpactParams(landing, q)
   if (!q.has('utm_campaign')) q.set('c', landing.get('campaign') || 'w2ac_open')
   const target = location.pathname.replace(/^\/open\/?/, '').replace(/\/+$/, '')
   if (target) q.set('deep_link_value', target)

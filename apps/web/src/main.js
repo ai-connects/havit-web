@@ -3,6 +3,7 @@ import './motion.js'
 import './panels.js'
 import './images.js'
 import './reviews.js'
+import { addImpactParams } from './impact-params.js'
 const prefersReducedMotion = window.matchMedia(
   '(prefers-reduced-motion: reduce)'
 ).matches
@@ -243,7 +244,7 @@ if (casesWrap) {
 //   utm_campaign 보다 먼저 써서, 붙이면 광고 캠페인 이름이 사라진다.
 // - af_adset=버튼 위치: 모바일만. PC 에서 붙이면 app.aihavit.com 이 QR 에 desktop_qr 을 남기지 않아
 //   PC → QR 설치를 모바일 설치와 구분할 수 없다.
-// - irclickid(impact 딥링크)도 넘긴다. app.aihavit.com 이 pid=impactradius_int + clickid 로 바꿔 수수료 귀속을 지킨다
+// - irclickid·im_ref(impact 제휴 링크, impact-params.js)도 넘긴다. app.aihavit.com 이 pid=impactradius_int + clickid 로 바꿔 수수료 귀속을 지킨다
 //   (서버 affiliate_external_touch_usecase 가 읽는 키).
 // - keyword(Google Ads {keyword})와 twclid·sccid 는 예전 Smart Script 가 자동으로 실어 보내던 값이라 그대로 넘긴다.
 //   keyword 는 app.aihavit.com 이 af_keywords 로 옮긴다.
@@ -264,6 +265,7 @@ if (casesWrap) {
   // 버튼마다 다른 건 af_adset 뿐이라 나머지는 한 번만 만든다.
   const base = new URLSearchParams()
   FORWARD_KEYS.forEach((k) => { if (landing.has(k)) base.set(k, landing.get(k)) })
+  addImpactParams(landing, base)
   if (!base.has('utm_campaign')) base.set('c', 'homepage')
   // hl=지금 보고 있는 페이지 언어. app.aihavit.com 은 기기 언어로 QR·이동 안내 문구를 고르는데, /ja/ 를 영어 기기로
   // 보던 사람은 일본어 페이지에서 눌렀는데 영어 안내를 받는다. hl 을 기기 언어보다 먼저 쓰고 OneLink 로는 넘기지 않는다.
