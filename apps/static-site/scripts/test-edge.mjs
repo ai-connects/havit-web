@@ -146,5 +146,22 @@ for (const [uri, querystring, al, want] of openCases) {
   if (r.statusCode || r.uri !== want) fails.push({ test: 'w2ac-open', uri, al, want, got: r.statusCode ?? r.uri })
 }
 
+// ── 6. 언어 이동 뒤에도 추적 값이 남는다(lang 만 뺀다) ──
+const keepCases = [
+  ['/', { im_ref: { value: 'A%3AB' }, irpid: { value: '1' } }, 'ko-KR', '/ko/?im_ref=A%3AB&irpid=1'],
+  ['/', { gclid: { value: 'G' }, lang: { value: 'ja' } }, 'ko-KR', '/ja/?gclid=G'],
+  ['/', { lang: { value: 'en' } }, 'ko-KR', '/'],
+  ['/', {}, 'de', '/de/'],
+  ['/blog', { utm_source: { value: 'x' } }, 'ko', '/blog/ko?utm_source=x'],
+  ['/', { im_ref: { value: 'A' } }, 'en-US', null],
+]
+for (const [uri, querystring, al, want] of keepCases) {
+  checked++
+  const headers = { host: { value: 'www.aihavit.com' }, 'accept-language': { value: al } }
+  const r = await edge.handler({ request: { uri, querystring, headers, cookies: {} } })
+  const got = r.headers?.location?.value ?? null
+  if (got !== want) fails.push({ test: 'keep-query', uri, al, want, got })
+}
+
 console.log(JSON.stringify({ checked, failed: fails.length, sample: fails.slice(0, 8) }, null, 1))
 process.exit(fails.length ? 1 : 0)

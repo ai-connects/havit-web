@@ -86,6 +86,12 @@ function toBlogLang(l) {
   return has(D.blogLangs, l) ? l : D.blogAlias[l] || D.def;
 }
 
+// 언어 이동 뒤에도 광고·제휴 추적 값(gclid·im_ref·utm_* …)을 남긴다. lang 만 뺀다 — 남기면 다시 언어를 고른 것이 된다.
+function keepQuery(search) {
+  const kept = search.replace(/^\?/, '').split('&').filter((kv) => kv && !/^lang(=|$)/.test(kv)).join('&');
+  return kept ? `?${kept}` : '';
+}
+
 function langRedirect(to, locale, setCookie) {
   const extra = { headers: { location: { value: to }, 'cache-control': { value: 'no-store' }, vary: { value: 'Accept-Language, Cookie' } } };
   if (setCookie) extra.cookies = { hv_lang: { value: locale, attributes: 'Path=/; Max-Age=31536000; SameSite=Lax; Secure' } };
@@ -121,6 +127,7 @@ async function middleware(path, search, langParam, cookie, acceptLanguage) {
   const stray = await strayTarget(path);
   if (stray) return go(301, stray + search);
   const isBlogRoot = path === '/blog' || path === '/blog/';
+  const kept = keepQuery(search);
   const aff = /^\/(?:([a-z-]+)\/)?affiliate\/?$/.exec(path);
   if (path !== '/' && !isBlogRoot && !aff) return null;
   const pathFor = (l) => {
@@ -133,17 +140,17 @@ async function middleware(path, search, langParam, cookie, acceptLanguage) {
   const requested = langParam ? langParam.toLowerCase() : '';
   if (requested) {
     const l = toLocale(requested);
-    if (l) return langRedirect(isBlogRoot ? `/blog/${toBlogLang(l)}` : pathFor(l), l, true);
+    if (l) return langRedirect((isBlogRoot ? `/blog/${toBlogLang(l)}` : pathFor(l)) + kept, l, true);
   }
   if (isBlogRoot) {
     const l = (cookie && toLocale(cookie.toLowerCase())) || pickLocale(acceptLanguage) || D.def;
-    return langRedirect(`/blog/${toBlogLang(l)}`, l, false);
+    return langRedirect(`/blog/${toBlogLang(l)}${kept}`, l, false);
   }
   if (aff && aff[1]) return null;
   const goOrStay = (l, setCookie) => {
     const to = pathFor(l);
     if (to === path || (aff && to === '/affiliate/' && !aff[1])) return null;
-    return langRedirect(to, l, setCookie);
+    return langRedirect(to + kept, l, setCookie);
   };
   if (cookie) {
     const l = toLocale(cookie.toLowerCase());
