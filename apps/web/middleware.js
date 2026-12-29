@@ -210,6 +210,12 @@ export function blogStrayTarget(pathname) {
   return null
 }
 
+// 언어 이동 뒤에도 광고·제휴 추적 값(gclid·im_ref·utm_* …)을 남긴다. lang 만 뺀다 — 남기면 다시 언어를 고른 것이 된다.
+function keepQuery(search) {
+  const kept = search.replace(/^\?/, '').split('&').filter((kv) => kv && !/^lang(=|$)/.test(kv)).join('&')
+  return kept ? `?${kept}` : ''
+}
+
 export default function middleware(request) {
   const url = new URL(request.url)
 
@@ -218,6 +224,7 @@ export default function middleware(request) {
     return new Response(null, { status: 301, headers: { Location: stray + url.search } })
   }
   const isBlogRoot = url.pathname === '/blog' || url.pathname === '/blog/'
+  const kept = keepQuery(url.search)
   const affiliate = AFFILIATE.exec(url.pathname)
   // 아래 언어 라우팅은 루트·블로그 루트·제휴 페이지 전용이다. 위 블로그 경로
   // 때문에 matcher 가 넓어졌으니, 그 외 경로(`/ko/index.html` 등)는 여기서 놓아준다.
@@ -251,7 +258,7 @@ export default function middleware(request) {
       // 보던 페이지를 유지한 채 언어만 바꾼다 — 제휴 페이지에서 고르면 제휴
       // 페이지의 그 언어판으로 간다.
       const to = isBlogRoot ? `/blog/${toBlogLang(locale)}` : pathFor(locale)
-      return redirect(to, locale)
+      return redirect(to + kept, locale)
     }
   }
 
@@ -267,7 +274,7 @@ export default function middleware(request) {
       (chosen && toLocale(chosen.toLowerCase())) ||
       pickLocale(request.headers.get('accept-language')) ||
       DEFAULT_LOCALE
-    return redirect(`/blog/${toBlogLang(locale)}`, locale, { setCookie: false })
+    return redirect(`/blog/${toBlogLang(locale)}${kept}`, locale, { setCookie: false })
   }
 
   /**
@@ -289,7 +296,7 @@ export default function middleware(request) {
   const goOrStay = (locale, opts) => {
     const to = pathFor(locale)
     if (to === url.pathname || (affiliate && to === '/affiliate/' && !affiliate[1])) return next()
-    return redirect(to, locale, opts)
+    return redirect(to + kept, locale, opts)
   }
 
   const stored = request.headers.get('cookie')?.match(/(?:^|;\s*)hv_lang=([^;]+)/)?.[1]
