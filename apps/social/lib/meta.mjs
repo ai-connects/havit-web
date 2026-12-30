@@ -106,9 +106,9 @@ export async function publishInstagramReel({ token, videoUrl, caption }) {
   return { id: pub.id, url: info.permalink };
 }
 
-async function threadsPost(uid, token, params) {
+async function threadsPost(uid, token, params, tries) {
   const c = await call(TH, 'POST', `/${uid}/threads`, params, token);
-  await waitReady(TH, c.id, token, 'status');
+  await waitReady(TH, c.id, token, 'status', tries);
   return (await call(TH, 'POST', `/${uid}/threads_publish`, { creation_id: c.id }, token)).id;
 }
 
@@ -145,6 +145,24 @@ export async function publishThreads({ token, posts, imageUrl, linkUrl, firstRep
   }
   const info = await call(TH, 'GET', `/${head}`, { fields: 'permalink' }, token);
   return { id: head, url: info.permalink };
+}
+
+/** Threads 영상 1건. videoUrl 은 Threads 서버가 내려받을 수 있는 공개 MP4 URL. 영상 처리가 길어 최대 10분 기다린다. */
+export async function publishThreadsVideo({ token, videoUrl, text }) {
+  const me = await whoami('threads', token);
+  const already = await findRecentThreads(me.id, token, text);
+  if (already) return { id: already.id, url: already.permalink, recovered: true };
+  let id;
+  try { id = await threadsPost(me.id, token, { media_type: 'VIDEO', video_url: videoUrl, text }, 200); }
+  catch (e) {
+    // 오류여도 게시됐을 수 있다 — 계정에서 확인되면 성공으로 둔다(재시도하면 중복)
+    await sleep(15000);
+    const hit = await findRecentThreads(me.id, token, text, 1).catch(() => null);
+    if (!hit) throw e;
+    return { id: hit.id, url: hit.permalink, recovered: true };
+  }
+  const info = await call(TH, 'GET', `/${id}`, { fields: 'permalink' }, token);
+  return { id, url: info.permalink };
 }
 
 // ── 토큰 ────────────────────────────────────────────────────────────────

@@ -1,8 +1,14 @@
-# 수동 실행 전용: 지정한 영상 1건을 Instagram 릴스로 올린다. 입력값은 env 로만 넘긴다(스크립트에 직접 넣지 않음).
+# 수동 실행 전용: 지정한 영상 1건을 Instagram 릴스 또는 Threads 영상으로 올린다. 입력값은 env 로만 넘긴다(스크립트에 직접 넣지 않음).
 name: social-post-reel
 on:
   workflow_dispatch:
     inputs:
+      channel:
+        description: 올릴 곳
+        required: true
+        type: choice
+        options: [instagram, threads]
+        default: instagram
       lang:
         description: 계정 언어
         required: true
@@ -32,6 +38,7 @@ jobs:
     # 긴급 중지: 레포 Settings → Variables 에서 SOCIAL_PAUSED=true
     if: ${{ vars.SOCIAL_PAUSED != 'true' }}
     env:
+      REEL_CHANNEL: ${{ inputs.channel }}
       REEL_LANG: ${{ inputs.lang }}
       REEL_VIDEO_URL: ${{ inputs.video_url }}
       REEL_CAPTION: ${{ inputs.caption }}
@@ -45,11 +52,20 @@ jobs:
       IG_TOKEN_ID: ${{ secrets.IG_TOKEN_ID }}
       IG_TOKEN_DE: ${{ secrets.IG_TOKEN_DE }}
       IG_TOKEN_FR: ${{ secrets.IG_TOKEN_FR }}
+      THREADS_TOKEN_KO: ${{ secrets.THREADS_TOKEN_KO }}
+      THREADS_TOKEN_JA: ${{ secrets.THREADS_TOKEN_JA }}
+      THREADS_TOKEN_EN: ${{ secrets.THREADS_TOKEN_EN }}
+      THREADS_TOKEN_ZH_TW: ${{ secrets.THREADS_TOKEN_ZH_TW }}
+      THREADS_TOKEN_ES: ${{ secrets.THREADS_TOKEN_ES }}
+      THREADS_TOKEN_PT_BR: ${{ secrets.THREADS_TOKEN_PT_BR }}
+      THREADS_TOKEN_ID: ${{ secrets.THREADS_TOKEN_ID }}
+      THREADS_TOKEN_DE: ${{ secrets.THREADS_TOKEN_DE }}
+      THREADS_TOKEN_FR: ${{ secrets.THREADS_TOKEN_FR }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: 릴스 게시
+      - name: 영상 게시
         working-directory: apps/social
         run: node post_reel.mjs
