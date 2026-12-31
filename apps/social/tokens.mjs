@@ -5,14 +5,10 @@
 //   node tokens.mjs check            저장된 토큰이 어느 계정인지·만료일 확인(토큰 값은 안 보여줌)
 //   node tokens.mjs refresh          만료 전 일괄 갱신(60일 장기 토큰, 발급 24시간 뒤부터 가능)
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { fileURLToPath } from 'node:url';
-import { config } from './lib/source.mjs';
+import { ENV_FILE as ENV, config } from './lib/source.mjs';
 import { envKey, refreshToken, threadsExchange, whoami } from './lib/meta.mjs';
 
-const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const ENV = path.join(ROOT, '.env');
 try { process.loadEnvFile(ENV); } catch { /* 처음 */ }
 const REDIRECT = process.env.THREADS_REDIRECT_URI || 'https://www.aihavit.com/';
 

@@ -1,5 +1,6 @@
 # 수동 실행 전용: 지정한 영상 1건을 Instagram 릴스 또는 Threads 영상으로 올린다. 입력값은 env 로만 넘긴다(스크립트에 직접 넣지 않음).
 name: social-post-reel
+run-name: 영상 ${{ inputs.channel }} ${{ inputs.lang }} ${{ inputs.request_id }}
 on:
   workflow_dispatch:
     inputs:
@@ -27,6 +28,10 @@ on:
         required: true
         type: boolean
         default: true
+      request_id:
+        description: 실행 구분용(post_video.mjs 가 채움, 비워도 됨)
+        required: false
+        type: string
 permissions:
   contents: read
 concurrency:

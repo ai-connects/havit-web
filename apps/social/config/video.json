@@ -1,0 +1,45 @@
+{
+  "_note": "주간 영상 설명글에 자동으로 붙는 문구. ai_voice 는 AI 음성 사용 조건이라 빼지 말 것.",
+  "youtube_tags": [
+    "HAVIT",
+    "AI coach"
+  ],
+  "langs": {
+    "ko": {
+      "ai_voice": "이 영상의 음성은 AI로 생성했습니다.",
+      "profile_link": "앱 링크는 프로필에 있어요"
+    },
+    "ja": {
+      "ai_voice": "この動画の音声はAIで生成しています。",
+      "profile_link": "アプリのリンクはプロフィールから"
+    },
+    "en": {
+      "ai_voice": "The voice in this video was generated with AI.",
+      "profile_link": "App link in bio"
+    },
+    "zh-tw": {
+      "ai_voice": "本影片的語音由 AI 生成。",
+      "profile_link": "App 連結在個人簡介"
+    },
+    "es": {
+      "ai_voice": "La voz de este video fue generada con IA.",
+      "profile_link": "Enlace a la app en la bio"
+    },
+    "pt-br": {
+      "ai_voice": "A voz deste vídeo foi gerada por IA.",
+      "profile_link": "Link do app na bio"
+    },
+    "id": {
+      "ai_voice": "Suara dalam video ini dibuat dengan AI.",
+      "profile_link": "Link aplikasi di bio"
+    },
+    "de": {
+      "ai_voice": "Die Stimme in diesem Video wurde mit KI erzeugt.",
+      "profile_link": "App-Link in der Bio"
+    },
+    "fr": {
+      "ai_voice": "La voix de cette vidéo a été générée par IA.",
+      "profile_link": "Lien de l'app dans la bio"
+    }
+  }
+}

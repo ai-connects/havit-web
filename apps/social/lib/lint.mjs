@@ -30,6 +30,27 @@ function postText(d) {
   return [d.card_text || '', ...(d.posts || []), ...(d.slides || []).flatMap((s) => [s.title, s.body]), d.first_reply || '', d.alt_text || ''].join('\n');
 }
 
+/** 언어별 금지어(효능 단정·완치 등) 검사. */
+export function bannedErrors(text, lang) {
+  const errors = [];
+  const lowered = norm(text).toLowerCase();
+  for (const w of config('channels').banned[lang] || []) {
+    // 라틴 문자 언어는 단어 단위(es「cura」가「segura」에 걸리지 않게), CJK 는 부분 문자열.
+    const hit = LATIN.has(lang)
+      ? new RegExp(`(^|[^\\p{L}])${w.toLowerCase().replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}([^\\p{L}]|$)`, 'u').test(lowered)
+      // 한국어는 앞에 한글이 붙은 경우 다른 낱말(「정기적」「주기적」 속 「기적」)이라 금지어가 아니다(2026-10-25 오탐).
+      : lang === 'ko'
+        ? new RegExp(`(^|[^가-힣])${w.toLowerCase().replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}`, 'u').test(lowered)
+        : lowered.includes(w.toLowerCase());
+    if (hit) errors.push(`금지어: ${w}`);
+  }
+  // 「before and after」는 신체 전후 비교일 때만 금지. 「before and after meetings」 같은 시간 표현은 허용(2026-10-26 오탐).
+  if (lang === 'en' && /\b(?:(?:my|your|her|his|their|our)\s+before\s+and\s+after\b|before\s+and\s+after\s+(?:photos?|pics?|pictures?|shots?|transformations?|results?|bod(?:y|ies)|weight)\b)/i.test(lowered)) {
+    errors.push('금지어: before and after (전후 비교)');
+  }
+  return errors;
+}
+
 export function lint(draft, source) {
   const ch = config('channels');
   const rule = ch.channels[draft.channel];
@@ -60,21 +81,7 @@ export function lint(draft, source) {
   }
 
   // 2) 금지어
-  const lowered = norm(all).toLowerCase();
-  for (const w of ch.banned[draft.lang] || []) {
-    // 라틴 문자 언어는 단어 단위(es「cura」가「segura」에 걸리지 않게), CJK 는 부분 문자열.
-    const hit = LATIN.has(draft.lang)
-      ? new RegExp(`(^|[^\\p{L}])${w.toLowerCase().replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}([^\\p{L}]|$)`, 'u').test(lowered)
-      // 한국어는 앞에 한글이 붙은 경우 다른 낱말(「정기적」「주기적」 속 「기적」)이라 금지어가 아니다(2026-10-25 오탐).
-      : draft.lang === 'ko'
-        ? new RegExp(`(^|[^가-힣])${w.toLowerCase().replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}`, 'u').test(lowered)
-        : lowered.includes(w.toLowerCase());
-    if (hit) errors.push(`금지어: ${w}`);
-  }
-  // 「before and after」는 신체 전후 비교일 때만 금지. 「before and after meetings」 같은 시간 표현은 허용(2026-10-26 오탐).
-  if (draft.lang === 'en' && /\b(?:(?:my|your|her|his|their|our)\s+before\s+and\s+after\b|before\s+and\s+after\s+(?:photos?|pics?|pictures?|shots?|transformations?|results?|bod(?:y|ies)|weight)\b)/i.test(lowered)) {
-    errors.push('금지어: before and after (전후 비교)');
-  }
+  errors.push(...bannedErrors(all, draft.lang));
 
   // 3) 면책 문구 위치
   const disclaimers = [lang.disclaimer, lang.disclaimer_formal].filter(Boolean);
