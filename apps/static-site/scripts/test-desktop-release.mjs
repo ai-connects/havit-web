@@ -25,7 +25,7 @@ assert.throws(() => readExe(Buffer.alloc(100)))
 // 앱 안 업데이트 값은 Sparkle 이 든 dmg·서명된 Windows 파일에만 붙는다
 const dmg = { ...parseName('HAVIT-0.838.0.dmg'), sha256: 'abc', size: 123, found: { build: '8600', minimumSystem: '12.0', selfUpdating: true, signed: true } }
 const zip = { ...parseName('HAVIT-0.838.0.zip'), sha256: 'abc', found: { signed: true } }
-assert.deepEqual(latestEntry(dmg), { version: '0.838.0', file: 'mac/HAVIT-0.838.0.dmg', appcast: 'mac/HAVIT-0.838.0.xml', build: '8600' })
+assert.deepEqual(latestEntry(dmg), { version: '0.838.0', file: 'mac/HAVIT-0.838.0.dmg', appcast: 'mac/HAVIT-0.838.0.xml', build: '8600', minimumSystem: '12.0' })
 assert.equal(latestEntry({ ...dmg, found: { ...dmg.found, selfUpdating: false } }).appcast, undefined)
 assert.equal(latestEntry(zip).sha256, 'abc')
 assert.equal(latestEntry({ ...zip, found: { signed: false } }).sha256, undefined)

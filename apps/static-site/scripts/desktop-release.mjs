@@ -43,7 +43,7 @@ export function compareVersions(a, b) {
  * - windows sha256: 코드 서명이 있는 파일만. 서명 없는 파일은 앱이 받아서 실행하지 않는다
  */
 export function latestEntry({ platform, version, file, sha256, found = {} }) {
-  if (found.selfUpdating) return { version, file, appcast: appcastFile(version), build: found.build }
+  if (found.selfUpdating) return { version, file, appcast: appcastFile(version), build: found.build, minimumSystem: found.minimumSystem }
   if (platform === 'windows' && found.signed) return { version, file, sha256 }
   return { version, file }
 }
