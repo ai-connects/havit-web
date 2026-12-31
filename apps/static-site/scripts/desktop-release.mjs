@@ -5,13 +5,13 @@
 //     --allow-unsigned   서명 없는 Windows 설치 파일 허용
 //     --allow-downgrade  지금 공개된 것보다 낮은 버전으로 되돌리기
 //
-// S3: downloads/desktop/<mac|windows>/<파일 이름>, downloads/desktop/latest.json
+// S3: downloads/desktop/<mac|windows>/<파일 이름>, downloads/desktop/mac/HAVIT-<버전>.xml, downloads/desktop/latest.json
 // 순서: 파일 업로드 → 공개 주소로 내려받아 내용 비교 → 맞을 때만 latest.json 교체. 교체 전에 멈추면 홈은 이전 버전 그대로고,
 // 교체 뒤 반영 확인만 실패하면 '이미 교체됨' 이라고 따로 알린다.
 // 홈 배포(deploy.mjs)는 이 경로를 지우지 않는다(rules.mjs DESKTOP_PREFIX).
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { createReadStream, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { createReadStream, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -36,16 +36,51 @@ export function compareVersions(a, b) {
   return 0
 }
 
-/** 올린 플랫폼만 바꾸고 나머지는 그대로 둔다. */
-export function mergeLatest(latest, releases) {
-  return { ...latest, ...Object.fromEntries(releases.map((r) => [r.platform, { version: r.version, file: r.file }])) }
+/**
+ * latest.json 의 플랫폼 항목. 설치된 앱은 아래 값이 있을 때만 「업데이트하기」를 보여 준다(앱 저장소 desktop_release_model.dart).
+ * - mac appcast: 앱 안 업데이트(Sparkle)가 든 dmg 만. 없는 버전으로 바꾸면 그다음부터 스스로 업데이트하지 못한다
+ *   build 는 앱이 읽지 않는다 — 다음에 올릴 때 빌드 번호가 올랐는지 본다(assertNoDowngrade)
+ * - windows sha256: 코드 서명이 있는 파일만. 서명 없는 파일은 앱이 받아서 실행하지 않는다
+ */
+export function latestEntry({ platform, version, file, sha256, found = {} }) {
+  if (found.selfUpdating) return { version, file, appcast: appcastFile(version), build: found.build, minimumSystem: found.minimumSystem }
+  if (platform === 'windows' && found.signed) return { version, file, sha256 }
+  return { version, file }
 }
 
-/** 공개된 것보다 낮은 버전이면 멈춘다. */
+/** 버전마다 다른 파일이라 latest.json 을 바꾸는 순간 dmg·피드가 함께 바뀐다. */
+const appcastFile = (version) => `mac/HAVIT-${version}.xml`
+
+/** Sparkle 피드. sparkle:version 은 앱의 빌드 번호(CFBundleVersion)와 비교된다. */
+export function appcastXml({ version, file, found, size }) {
+  return `<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>HAVIT</title>
+    <item>
+      <title>${version}</title>
+      <sparkle:version>${found.build}</sparkle:version>
+      <sparkle:shortVersionString>${version}</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>${found.minimumSystem}</sparkle:minimumSystemVersion>
+      <enclosure url="${SITE}/${DESKTOP_PREFIX}${file}" length="${size}" type="application/octet-stream"/>
+    </item>
+  </channel>
+</rss>
+`
+}
+
+/** 올린 플랫폼만 바꾸고 나머지는 그대로 둔다. */
+export function mergeLatest(latest, releases) {
+  return { ...latest, ...Object.fromEntries(releases.map((r) => [r.platform, latestEntry(r)])) }
+}
+
+/** 공개된 것보다 낮은 버전이면 멈춘다. Sparkle 은 빌드 번호로 비교해, 버전만 오르고 빌드 번호가 그대로면 누를 때마다 실패한다. */
 export function assertNoDowngrade(latest, releases) {
   for (const r of releases) {
     const now = latest[r.platform]?.version
     if (now && compareVersions(r.version, now) < 0) throw new Error(`${r.platform}: 지금 공개된 ${now} 보다 낮은 ${r.version} 이다. 되돌리는 것이면 --allow-downgrade`)
+    const nowBuild = latest[r.platform]?.build
+    if (nowBuild && r.found?.build && r.version !== now && Number(r.found.build) <= Number(nowBuild)) throw new Error(`${r.platform}: 빌드 번호 ${r.found.build} 이 공개된 ${nowBuild} 보다 높아야 앱이 업데이트된다`)
   }
 }
 
@@ -112,6 +147,18 @@ function writeLatest(bucket, next, etag) {
   })
 }
 
+async function uploadAppcast(bucket, release) {
+  const key = DESKTOP_PREFIX + release.entry.appcast
+  const xml = appcastXml(release)
+  withTempDir((dir) => {
+    const file = join(dir, 'appcast.xml')
+    writeFileSync(file, xml)
+    aws(['s3', 'cp', file, `s3://${bucket}/${key}`, '--only-show-errors', '--content-type', 'application/xml', '--cache-control', 'public, max-age=31536000, immutable'])
+  })
+  const res = await fetch(`${SITE}/${key}`)
+  if (!res.ok || await res.text() !== xml) throw new Error(`${SITE}/${key}: 업데이트 피드를 확인하지 못했다(${res.status}). latest.json 은 바꾸지 않았다`)
+}
+
 async function waitUntilLive(distributionId, next) {
   aws(['cloudfront', 'create-invalidation', '--distribution-id', distributionId, '--paths', `/${LATEST_KEY}`])
   for (let i = 0; i < 24; i++) {
@@ -125,15 +172,20 @@ async function waitUntilLive(distributionId, next) {
 function inspectMac(path) {
   const gate = spawnSync('spctl', ['-a', '-t', 'open', '--context', 'context:primary-signature', '-vv', path], { encoding: 'utf8' })
   const notarized = gate.status === 0 && /Notarized Developer ID/.test(gate.stderr + gate.stdout)
-  const version = withTempDir((dir) => {
+  const app = withTempDir((dir) => {
     run('hdiutil', ['attach', '-readonly', '-nobrowse', '-mountpoint', dir, path])
     try {
-      const app = readdirSync(dir).find((f) => f.endsWith('.app'))
-      if (!app) throw new Error('dmg 안에 앱이 없다')
-      return run('plutil', ['-extract', 'CFBundleShortVersionString', 'raw', join(dir, app, 'Contents/Info.plist')]).trim()
+      const name = readdirSync(dir).find((f) => f.endsWith('.app'))
+      if (!name) throw new Error('dmg 안에 앱이 없다')
+      const contents = join(dir, name, 'Contents')
+      const info = (key) => run('plutil', ['-extract', key, 'raw', join(contents, 'Info.plist')]).trim()
+      return {
+        version: info('CFBundleShortVersionString'), build: info('CFBundleVersion'), minimumSystem: info('LSMinimumSystemVersion'),
+        selfUpdating: existsSync(join(contents, 'Frameworks/Sparkle.framework')),
+      }
     } finally { run('hdiutil', ['detach', dir]) }
   })
-  return { version, signed: notarized }
+  return { ...app, signed: notarized }
 }
 
 function inspectWindows(path) {
@@ -171,6 +223,11 @@ async function main() {
     console.log(`${platform}: ${version}, ${release.signature} ${found.signed ? '있음' : '없음'}`)
     if (!found.signed && platform === 'mac') throw new Error(`${name}: 공증되지 않은 dmg 는 올리지 않는다(받은 사람이 열 수 없다)`)
     if (!found.signed && !flags.has('--allow-unsigned')) throw new Error(`${name}: 서명이 없어 받은 사람에게 Windows 경고가 뜬다. 그래도 올리려면 --allow-unsigned`)
+    release.found = found
+    release.size = statSync(path).size
+    release.sha256 = await sha256(createReadStream(path))
+    release.entry = latestEntry(release)
+    console.log(`${platform}: 설치된 앱에 업데이트 안내 ${release.entry.appcast || release.entry.sha256 ? '보임' : '안 보임'}`)
     releases.push(release)
   }
   if (!flags.has('--upload')) return console.log('검사 통과. 올리려면 --upload 를 붙인다.')
@@ -193,7 +250,8 @@ async function main() {
     }
     const res = await fetch(`${SITE}/${key}`)
     if (!res.ok) throw new Error(`${SITE}/${key} → ${res.status}. latest.json 은 바꾸지 않았다`)
-    if (await sha256(res.body) !== await sha256(createReadStream(r.path))) throw new Error(`${r.name}: 공개된 파일 내용이 다르다. 같은 버전을 다시 만들었으면 버전을 올린다. latest.json 은 바꾸지 않았다`)
+    if (await sha256(res.body) !== r.sha256) throw new Error(`${r.name}: 공개된 파일 내용이 다르다. 같은 버전을 다시 만들었으면 버전을 올린다. latest.json 은 바꾸지 않았다`)
+    if (r.entry.appcast) await uploadAppcast(Bucket, r)
     console.log(`${r.platform}: 공개 주소 내용 일치`)
   }
 
