@@ -41,10 +41,12 @@ aws cloudformation describe-stacks --stack-name havit-www-static --region us-eas
 node scripts/desktop-release.mjs <파일> [<파일>] --upload
 ```
 
-파일을 올리고 공개 주소로 다시 받아 내용을 비교한 뒤에만 버전 정보를 바꾼다. 중간에 멈추면 홈은 이전 버전 그대로다. 같은 버전을 다시 빌드했으면 덮어쓰지 말고 버전을 올린다.
+파일을 올리고 공개 주소로 다시 받아 내용을 비교한 뒤에만 버전 정보를 바꾼다. 그 전에 `중단` 되면 홈은 이전 버전 그대로다. `이미 교체됨` 이 나오면 **새 버전이 공개된 것**이고 반영 확인만 못 한 것이니, 1분쯤 뒤 https://www.aihavit.com/downloads/desktop/latest.json 을 직접 확인한다. 같은 버전을 다시 빌드했으면 덮어쓰지 말고 버전을 올린다.
+
+홈 배포가 설치 파일을 지우지 않게 하는 수정(QA-1801, `rules.mjs` 의 `deleteSyncArgs`)이 `main` 에 없으면, 올린 파일이 다음 홈·블로그 배포 때 지워진다. `git fetch && git grep -q deleteSyncArgs origin/main -- apps/static-site/scripts/deploy.mjs` 가 실패하면 머지와 배포가 끝난 뒤에 올린다.
 
 ## 4. 알리기
 
-`공개 완료` 가 나왔을 때만 끝났다고 말한다. 플랫폼별 공개 버전과 https://www.aihavit.com 을 알려 준다. 이미 설치한 사람의 앱이 업데이트되는 것은 아니다.
+`공개 완료` 가 나왔거나 `latest.json` 에서 새 버전을 직접 확인했을 때만 끝났다고 말한다. 플랫폼별 공개 버전과 https://www.aihavit.com 을 알려 준다. 이미 설치한 사람의 앱이 업데이트되는 것은 아니다.
 
 되돌리기는 이전 버전 파일로 `--upload --allow-downgrade` 를 실행한다.

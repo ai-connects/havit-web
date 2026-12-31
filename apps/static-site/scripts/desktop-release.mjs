@@ -6,11 +6,12 @@
 //     --allow-downgrade  지금 공개된 것보다 낮은 버전으로 되돌리기
 //
 // S3: downloads/desktop/<mac|windows>/<파일 이름>, downloads/desktop/latest.json
-// 순서: 파일 업로드 → 공개 주소로 내려받아 내용 비교 → 맞을 때만 latest.json 교체. 중간에 실패하면 홈은 이전 버전 그대로다.
+// 순서: 파일 업로드 → 공개 주소로 내려받아 내용 비교 → 맞을 때만 latest.json 교체. 교체 전에 멈추면 홈은 이전 버전 그대로고,
+// 교체 뒤 반영 확인만 실패하면 '이미 교체됨' 이라고 따로 알린다.
 // 홈 배포(deploy.mjs)는 이 경로를 지우지 않는다(rules.mjs DESKTOP_PREFIX).
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { createReadStream, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { createReadStream, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -40,6 +41,28 @@ export function mergeLatest(latest, releases) {
   return { ...latest, ...Object.fromEntries(releases.map((r) => [r.platform, { version: r.version, file: r.file }])) }
 }
 
+/** 공개된 것보다 낮은 버전이면 멈춘다. */
+export function assertNoDowngrade(latest, releases) {
+  for (const r of releases) {
+    const now = latest[r.platform]?.version
+    if (now && compareVersions(r.version, now) < 0) throw new Error(`${r.platform}: 지금 공개된 ${now} 보다 낮은 ${r.version} 이다. 되돌리는 것이면 --allow-downgrade`)
+  }
+}
+
+/**
+ * latest.json 을 다시 읽어 올린 플랫폼만 바꾼다. 그 사이 다른 사람이 다른 플랫폼을 올렸으면 write 가 false 를 주고, 새로 읽어 다시 한다.
+ * read: () → { latest, etag }, write: (다음 내용, etag) → 성공 여부
+ */
+export function replaceLatest({ read, write, releases, allowDowngrade }) {
+  for (let i = 0; i < 5; i++) {
+    const { latest, etag } = read()
+    if (!allowDowngrade) assertNoDowngrade(latest, releases)
+    const next = mergeLatest(latest, releases)
+    if (write(next, etag)) return next
+  }
+  throw new Error('다른 업로드와 계속 겹쳐 latest.json 을 바꾸지 못했다. 잠시 뒤 다시 실행한다')
+}
+
 /** Windows 실행 파일(PE)에서 제품 버전과 서명 유무를 읽는다. 서명이 유효한지까지는 보지 않는다. */
 export function readExe(buf) {
   const pe = buf.length > 64 ? buf.readUInt32LE(60) : 0
@@ -58,6 +81,45 @@ const aws = (args) => run('aws', [...args, '--region', REGION])
 function withTempDir(fn) {
   const dir = mkdtempSync(join(tmpdir(), 'havit-desktop-'))
   try { return fn(dir) } finally { rmSync(dir, { recursive: true, force: true }) }
+}
+
+function readLatest(bucket) {
+  return withTempDir((dir) => {
+    const file = join(dir, 'latest.json')
+    try {
+      const { ETag } = JSON.parse(aws(['s3api', 'get-object', '--bucket', bucket, '--key', LATEST_KEY, '--output', 'json', file]))
+      return { latest: JSON.parse(readFileSync(file, 'utf8')), etag: ETag }
+    } catch (e) {
+      if (/NoSuchKey/.test(e.stderr)) return { latest: {}, etag: null }
+      throw e
+    }
+  })
+}
+
+/** 읽은 뒤로 바뀌지 않았을 때만 쓴다. 바뀌었으면 false. */
+function writeLatest(bucket, next, etag) {
+  return withTempDir((dir) => {
+    const file = join(dir, 'latest.json')
+    writeFileSync(file, JSON.stringify(next, null, 2) + '\n')
+    try {
+      aws(['s3api', 'put-object', '--bucket', bucket, '--key', LATEST_KEY, '--body', file, '--content-type', 'application/json',
+        '--cache-control', 'public, max-age=0, s-maxage=60, must-revalidate', ...(etag ? ['--if-match', etag] : ['--if-none-match', '*'])])
+      return true
+    } catch (e) {
+      if (/PreconditionFailed|ConditionalRequestConflict/.test(e.stderr)) return false
+      throw e
+    }
+  })
+}
+
+async function waitUntilLive(distributionId, next) {
+  aws(['cloudfront', 'create-invalidation', '--distribution-id', distributionId, '--paths', `/${LATEST_KEY}`])
+  for (let i = 0; i < 24; i++) {
+    const res = await fetch(`${SITE}/${LATEST_KEY}`)
+    if (res.ok && JSON.stringify(await res.json()) === JSON.stringify(next)) return
+    await new Promise((done) => setTimeout(done, 5000))
+  }
+  throw new Error('2분 안에 반영되지 않았다')
 }
 
 function inspectMac(path) {
@@ -117,11 +179,8 @@ async function main() {
   const outputs = Object.fromEntries(JSON.parse(aws(['cloudformation', 'describe-stacks', '--stack-name', STACK, '--output', 'json'])).Stacks[0].Outputs.map((o) => [o.OutputKey, o.OutputValue]))
   const { Bucket, DistributionId } = outputs
   const keys = new Set((JSON.parse(aws(['s3api', 'list-objects-v2', '--bucket', Bucket, '--prefix', DESKTOP_PREFIX, '--output', 'json']) || '{}').Contents ?? []).map((o) => o.Key))
-  const latest = keys.has(LATEST_KEY) ? JSON.parse(aws(['s3', 'cp', `s3://${Bucket}/${LATEST_KEY}`, '-'])) : {}
-  for (const r of releases) {
-    const now = latest[r.platform]?.version
-    if (now && compareVersions(r.version, now) < 0 && !flags.has('--allow-downgrade')) throw new Error(`${r.platform}: 지금 공개된 ${now} 보다 낮은 ${r.version} 이다. 되돌리는 것이면 --allow-downgrade`)
-  }
+  const allowDowngrade = flags.has('--allow-downgrade')
+  if (!allowDowngrade) assertNoDowngrade(readLatest(Bucket).latest, releases)
 
   // ── ③ 파일 업로드 → 공개 주소로 확인. 같은 이름은 덮어쓰지 않는다(엣지·브라우저가 1년 보관한다) ──
   for (const r of releases) {
@@ -139,21 +198,14 @@ async function main() {
   }
 
   // ── ④ 버전 정보 교체 ──
-  const next = mergeLatest(latest, releases)
-  withTempDir((dir) => {
-    const file = join(dir, 'latest.json')
-    writeFileSync(file, JSON.stringify(next, null, 2) + '\n')
-    aws(['s3', 'cp', file, `s3://${Bucket}/${LATEST_KEY}`, '--only-show-errors', '--content-type', 'application/json', '--cache-control', 'public, max-age=0, s-maxage=60, must-revalidate'])
-  })
-  aws(['cloudfront', 'create-invalidation', '--distribution-id', DistributionId, '--paths', `/${LATEST_KEY}`])
-  for (let i = 0; i < 24; i++) {
-    const res = await fetch(`${SITE}/${LATEST_KEY}`)
-    if (res.ok && JSON.stringify(await res.json()) === JSON.stringify(next)) {
-      return console.log(`공개 완료: ${Object.entries(next).map(([p, v]) => `${p} ${v.version}`).join(', ')}`)
-    }
-    await new Promise((done) => setTimeout(done, 5000))
+  const next = replaceLatest({ read: () => readLatest(Bucket), write: (content, etag) => writeLatest(Bucket, content, etag), releases, allowDowngrade })
+  const versions = Object.entries(next).map(([p, v]) => `${p} ${v.version}`).join(', ')
+  try {
+    await waitUntilLive(DistributionId, next)
+  } catch (e) {
+    throw new Error(`이미 교체됨(${versions}), 반영 확인만 실패: ${(e.stderr || '').trim() || e.message}. 엣지 보관이 끝나는 1분쯤 뒤 ${SITE}/${LATEST_KEY} 를 확인한다`)
   }
-  throw new Error(`latest.json 을 올렸지만 2분 안에 ${SITE}/${LATEST_KEY} 에 반영되지 않았다`)
+  console.log(`공개 완료: ${versions}`)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
