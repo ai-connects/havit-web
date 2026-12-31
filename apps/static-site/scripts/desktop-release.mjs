@@ -39,10 +39,11 @@ export function compareVersions(a, b) {
 /**
  * latest.json 의 플랫폼 항목. 설치된 앱은 아래 값이 있을 때만 「업데이트하기」를 보여 준다(앱 저장소 desktop_release_model.dart).
  * - mac appcast: 앱 안 업데이트(Sparkle)가 든 dmg 만. 없는 버전으로 바꾸면 그다음부터 스스로 업데이트하지 못한다
+ *   build 는 앱이 읽지 않는다 — 다음에 올릴 때 빌드 번호가 올랐는지 본다(assertNoDowngrade)
  * - windows sha256: 코드 서명이 있는 파일만. 서명 없는 파일은 앱이 받아서 실행하지 않는다
  */
 export function latestEntry({ platform, version, file, sha256, found = {} }) {
-  if (found.selfUpdating) return { version, file, appcast: appcastFile(version) }
+  if (found.selfUpdating) return { version, file, appcast: appcastFile(version), build: found.build }
   if (platform === 'windows' && found.signed) return { version, file, sha256 }
   return { version, file }
 }
@@ -73,11 +74,13 @@ export function mergeLatest(latest, releases) {
   return { ...latest, ...Object.fromEntries(releases.map((r) => [r.platform, latestEntry(r)])) }
 }
 
-/** 공개된 것보다 낮은 버전이면 멈춘다. */
+/** 공개된 것보다 낮은 버전이면 멈춘다. Sparkle 은 빌드 번호로 비교해, 버전만 오르고 빌드 번호가 그대로면 누를 때마다 실패한다. */
 export function assertNoDowngrade(latest, releases) {
   for (const r of releases) {
     const now = latest[r.platform]?.version
     if (now && compareVersions(r.version, now) < 0) throw new Error(`${r.platform}: 지금 공개된 ${now} 보다 낮은 ${r.version} 이다. 되돌리는 것이면 --allow-downgrade`)
+    const nowBuild = latest[r.platform]?.build
+    if (nowBuild && r.found?.build && r.version !== now && Number(r.found.build) <= Number(nowBuild)) throw new Error(`${r.platform}: 빌드 번호 ${r.found.build} 이 공개된 ${nowBuild} 보다 높아야 앱이 업데이트된다`)
   }
 }
 
