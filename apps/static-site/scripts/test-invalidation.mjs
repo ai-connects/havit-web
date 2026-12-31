@@ -10,6 +10,8 @@ let p = planInvalidation(
 )
 assert.deepEqual(p.paths, ['/blog/ko/a.html', '/blog/ko/gone.html', '/sitemap.xml'])
 assert.equal(p.changed, 2); assert.equal(p.deleted, 1)
+// 데스크톱 설치 파일은 dist 에 없어도 지운 것으로 보지 않는다
+assert.deepEqual(planInvalidation(M({ a: '1' }), M({ a: '1', 'downloads/desktop/latest.json': 'x' })).paths, [])
 // 아무것도 안 바뀜 → 무효화 없음
 assert.deepEqual(planInvalidation(M({ a: '1' }), M({ a: '1' })).paths, [])
 // 멀티파트 ETag 는 바뀐 것으로

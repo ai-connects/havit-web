@@ -456,5 +456,10 @@
   "reviews-from-en": "Käännetty englannista",
   "reviews-pause": "Pysäytä arvioiden vieritys",
   "reviews-play": "Käynnistä arvioiden vieritys",
-  "reviews-region": "Asiakkaiden arviot"
+  "reviews-region": "Asiakkaiden arviot",
+  "desktop-download-mac": "Lataa: Mac",
+  "desktop-download-windows": "Lataa: Windows",
+  "desktop-get-mac": "Hanki: Mac",
+  "desktop-get-windows": "Hanki: Windows",
+  "desktop-version": "Versio"
 }

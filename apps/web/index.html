@@ -64,6 +64,8 @@
           })
         } else if (a.hasAttribute('data-store')) {
           gtag('event', 'store_badge_click', { store: a.getAttribute('data-store') })
+        } else if (a.hasAttribute('data-desktop')) {
+          gtag('event', 'desktop_download_click', { platform: a.getAttribute('data-desktop') })
         } else if (href.indexOf('app.aihavit.com') > -1) {
           gtag('event', 'start_free_click', { link_location: a.className || 'unknown' })
         }
@@ -160,6 +162,27 @@
               <a data-store="google_play" data-placement="hero_badge" href="https://play.google.com/store/apps/details?id=com.aiconnects.havitWellness" class="hero__badge" target="_blank" rel="noopener">
                 <img decoding="async" width="306" height="112" src="/src/assets/images/badge-googleplay.webp" alt="Get it on Google Play" />
               </a>
+            </div>
+
+            <!-- 데스크톱 앱 다운로드. src/desktop-download.js 가 접속한 컴퓨터(Mac·Windows)에서만 켜고,
+                 주소·버전은 /downloads/desktop/latest.json 에서 읽는다(올리기: .claude/skills/release-desktop). -->
+            <div class="hero__desktop" data-desktop-download hidden>
+              <a data-desktop="mac" data-desktop-role="main" data-placement="hero" class="hero__desktop-btn" hidden>
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
+                <span class="hero__desktop-text">
+                  <span data-i18n="desktop-download-mac">Download for Mac</span>
+                  <small class="hero__desktop-version"><span data-i18n="desktop-version">Version</span> <bdi data-desktop-version></bdi></small>
+                </span>
+              </a>
+              <a data-desktop="windows" data-desktop-role="main" data-placement="hero" class="hero__desktop-btn" hidden>
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M1 1h10.4v10.4H1zM12.6 1H23v10.4H12.6zM1 12.6h10.4V23H1zM12.6 12.6H23V23H12.6z" /></svg>
+                <span class="hero__desktop-text">
+                  <span data-i18n="desktop-download-windows">Download for Windows</span>
+                  <small class="hero__desktop-version"><span data-i18n="desktop-version">Version</span> <bdi data-desktop-version></bdi></small>
+                </span>
+              </a>
+              <a data-desktop="mac" data-desktop-role="alt" data-placement="hero" data-i18n="desktop-get-mac" class="hero__desktop-alt" hidden>Get it for Mac</a>
+              <a data-desktop="windows" data-desktop-role="alt" data-placement="hero" data-i18n="desktop-get-windows" class="hero__desktop-alt" hidden>Get it for Windows</a>
             </div>
 
             <div class="hero__actions">

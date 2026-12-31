@@ -15,6 +15,10 @@
 
 export const DEFAULT_CAP = 150
 
+// 데스크톱 앱 설치 파일·버전 정보. 빌드(dist)에 없고 scripts/desktop-release.mjs 가 직접 올린다 —
+// 홈 배포의 --delete 와 무효화 대상에서 뺀다. 빼지 않으면 홈을 배포할 때마다 설치 파일이 지워진다.
+export const DESKTOP_PREFIX = 'downloads/desktop/'
+
 /**
  * @param {Map<string,string>} local  dist 키 → md5(hex)
  * @param {Map<string,string>} remote S3 키 → ETag(따옴표 없이)
@@ -28,7 +32,7 @@ export function planInvalidation(local, remote, { functionChanged = false, cap =
     if (etag === undefined) continue // 새 키
     if (etag.includes('-') || etag !== md5) changed.push(k)
   }
-  const deleted = [...remote.keys()].filter((k) => !local.has(k))
+  const deleted = [...remote.keys()].filter((k) => !local.has(k) && !k.startsWith(DESKTOP_PREFIX))
   const keys = [...changed, ...deleted].sort()
   const n = { changed: changed.length, deleted: deleted.length }
   if (functionChanged) return { paths: ['/*'], reason: '엣지 함수 변경', ...n }

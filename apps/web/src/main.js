@@ -3,6 +3,7 @@ import './motion.js'
 import './panels.js'
 import './images.js'
 import './reviews.js'
+import './desktop-download.js'
 import { addImpactParams } from './impact-params.js'
 const prefersReducedMotion = window.matchMedia(
   '(prefers-reduced-motion: reduce)'
