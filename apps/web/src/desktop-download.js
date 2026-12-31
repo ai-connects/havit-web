@@ -2,17 +2,17 @@
 // 어느 컴퓨터인지 모르면 둘 다 큰 버튼으로 보여주고, 설치할 수 없는 휴대폰·태블릿에서는 숨긴다.
 // 버전·파일은 latest.json 이 정본이고 플랫폼마다 따로 적힌다 — 새 버전을 올려도 홈을 다시 배포하지 않는다
 // (apps/static-site/scripts/desktop-release.mjs). 정보를 못 읽거나 이 컴퓨터용 파일이 없으면 숨긴다.
+import { deviceStore } from './device.js'
+
 const BASE = '/downloads/desktop/'
 const PLATFORMS = ['mac', 'windows']
 
 const ua = navigator.userAgent
-// iPadOS 는 Mac 으로 보이므로 터치 지점 수로 가른다(main.js 와 같은 기준).
-const isMobile = /iPhone|iPad|iPod|Android/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 const platform = /Windows NT/.test(ua) ? 'windows' : /Macintosh/.test(ua) ? 'mac' : null
 const mainPlatforms = platform ? [platform] : PLATFORMS
 
 const box = document.querySelector('[data-desktop-download]')
-if (box && !isMobile) {
+if (box && !deviceStore) {
   const linkFor = (name, role) => box.querySelector(`[data-desktop="${name}"][data-desktop-role="${role}"]`)
   mainPlatforms.forEach((name) => { linkFor(name, 'main').hidden = false })
   box.classList.add('is-loading')

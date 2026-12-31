@@ -7,29 +7,26 @@
 //
 // S3: downloads/desktop/<mac|windows>/<파일 이름>, downloads/desktop/latest.json
 // 순서: 파일 업로드 → 공개 주소로 내려받아 내용 비교 → 맞을 때만 latest.json 교체. 중간에 실패하면 홈은 이전 버전 그대로다.
-// 홈 배포(deploy.mjs)는 이 경로를 지우지 않는다(invalidation.mjs DESKTOP_PREFIX).
+// 홈 배포(deploy.mjs)는 이 경로를 지우지 않는다(rules.mjs DESKTOP_PREFIX).
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { DESKTOP_PREFIX } from './invalidation.mjs'
+import { DESKTOP_PREFIX } from './rules.mjs'
 
 const STACK = 'havit-www-static'
 const REGION = 'us-east-1'
 const SITE = 'https://www.aihavit.com'
 const LATEST_KEY = `${DESKTOP_PREFIX}latest.json`
-const PLATFORMS = {
-  dmg: { platform: 'mac', contentType: 'application/x-apple-diskimage' },
-  zip: { platform: 'windows', contentType: 'application/zip' },
-}
 
 /** 파일 이름 → 플랫폼·버전. 시험 빌드(HAVIT-0.830.6-8517-main-test.dmg)는 받지 않는다. */
 export function parseName(name) {
   const m = /^HAVIT-(\d+\.\d+\.\d+)\.(dmg|zip)$/.exec(name)
   if (!m) throw new Error(`${name}: 파일 이름은 HAVIT-<버전>.dmg(Mac) 또는 HAVIT-<버전>.zip(Windows) 이어야 한다`)
-  return { version: m[1], ...PLATFORMS[m[2]] }
+  const spec = PLATFORMS[m[2]]
+  return { ...spec, version: m[1], name, file: `${spec.platform}/${name}` }
 }
 
 export function compareVersions(a, b) {
@@ -40,7 +37,7 @@ export function compareVersions(a, b) {
 
 /** 올린 플랫폼만 바꾸고 나머지는 그대로 둔다. */
 export function mergeLatest(latest, releases) {
-  return { ...latest, ...Object.fromEntries(releases.map((r) => [r.platform, { version: r.version, file: `${r.platform}/${r.name}` }])) }
+  return { ...latest, ...Object.fromEntries(releases.map((r) => [r.platform, { version: r.version, file: r.file }])) }
 }
 
 /** Windows 실행 파일(PE)에서 제품 버전과 서명 유무를 읽는다. 서명이 유효한지까지는 보지 않는다. */
@@ -83,6 +80,11 @@ function inspectWindows(path) {
   return readExe(execFileSync('unzip', ['-p', path, names[0]], { maxBuffer: 1 << 30 }))
 }
 
+const PLATFORMS = {
+  dmg: { platform: 'mac', contentType: 'application/x-apple-diskimage', inspect: inspectMac, signature: 'Apple 공증' },
+  zip: { platform: 'windows', contentType: 'application/zip', inspect: inspectWindows, signature: '코드 서명' },
+}
+
 async function sha256(stream) {
   const hash = createHash('sha256')
   for await (const chunk of stream) hash.update(chunk)
@@ -99,15 +101,15 @@ async function main() {
   // ── ① 검사 ──
   const releases = []
   for (const path of files) {
-    const name = basename(path)
-    const { version, platform, contentType } = parseName(name)
+    const release = { path, ...parseName(basename(path)) }
+    const { name, version, platform } = release
     if (releases.some((r) => r.platform === platform)) throw new Error(`${platform} 파일이 두 개다`)
-    const found = platform === 'mac' ? inspectMac(path) : inspectWindows(path)
+    const found = release.inspect(path)
     if (found.version !== version) throw new Error(`${name}: 파일 이름은 ${version} 인데 안에 적힌 버전은 ${found.version}`)
-    console.log(`${platform}: ${version}, ${platform === 'mac' ? 'Apple 공증' : '코드 서명'} ${found.signed ? '있음' : '없음'}`)
+    console.log(`${platform}: ${version}, ${release.signature} ${found.signed ? '있음' : '없음'}`)
     if (!found.signed && platform === 'mac') throw new Error(`${name}: 공증되지 않은 dmg 는 올리지 않는다(받은 사람이 열 수 없다)`)
     if (!found.signed && !flags.has('--allow-unsigned')) throw new Error(`${name}: 서명이 없어 받은 사람에게 Windows 경고가 뜬다. 그래도 올리려면 --allow-unsigned`)
-    releases.push({ path, name, version, platform, contentType, sha: await sha256(createReadStream(path)) })
+    releases.push(release)
   }
   if (!flags.has('--upload')) return console.log('검사 통과. 올리려면 --upload 를 붙인다.')
 
@@ -123,7 +125,7 @@ async function main() {
 
   // ── ③ 파일 업로드 → 공개 주소로 확인. 같은 이름은 덮어쓰지 않는다(엣지·브라우저가 1년 보관한다) ──
   for (const r of releases) {
-    const key = `${DESKTOP_PREFIX}${r.platform}/${r.name}`
+    const key = DESKTOP_PREFIX + r.file
     if (keys.has(key)) console.log(`${r.platform}: ${r.name} 은 이미 있다 — 내용만 비교한다`)
     else {
       console.log(`${r.platform}: 업로드 중 ${r.name}`)
@@ -132,7 +134,7 @@ async function main() {
     }
     const res = await fetch(`${SITE}/${key}`)
     if (!res.ok) throw new Error(`${SITE}/${key} → ${res.status}. latest.json 은 바꾸지 않았다`)
-    if (await sha256(res.body) !== r.sha) throw new Error(`${r.name}: 공개된 파일 내용이 다르다. 같은 버전을 다시 만들었으면 버전을 올린다. latest.json 은 바꾸지 않았다`)
+    if (await sha256(res.body) !== await sha256(createReadStream(r.path))) throw new Error(`${r.name}: 공개된 파일 내용이 다르다. 같은 버전을 다시 만들었으면 버전을 올린다. latest.json 은 바꾸지 않았다`)
     console.log(`${r.platform}: 공개 주소 내용 일치`)
   }
 

@@ -1,6 +1,7 @@
 // planInvalidation 단위 시험: node scripts/test-invalidation.mjs
 import assert from 'node:assert/strict'
 import { planInvalidation } from './invalidation.mjs'
+import { deleteSyncArgs } from './rules.mjs'
 
 const M = (o) => new Map(Object.entries(o))
 // 바뀐 것만, 새 키 제외, 지운 키 포함
@@ -12,6 +13,8 @@ assert.deepEqual(p.paths, ['/blog/ko/a.html', '/blog/ko/gone.html', '/sitemap.xm
 assert.equal(p.changed, 2); assert.equal(p.deleted, 1)
 // 데스크톱 설치 파일은 dist 에 없어도 지운 것으로 보지 않는다
 assert.deepEqual(planInvalidation(M({ a: '1' }), M({ a: '1', 'downloads/desktop/latest.json': 'x' })).paths, [])
+const del = deleteSyncArgs('dist', 's3://b')
+assert.equal(del[del.indexOf('--exclude') + 1], 'downloads/desktop/*')
 // 아무것도 안 바뀜 → 무효화 없음
 assert.deepEqual(planInvalidation(M({ a: '1' }), M({ a: '1' })).paths, [])
 // 멀티파트 ETag 는 바뀐 것으로

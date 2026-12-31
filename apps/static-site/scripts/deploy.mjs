@@ -12,8 +12,8 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { uploadRules } from './rules.mjs'
-import { DEFAULT_CAP, DESKTOP_PREFIX, planInvalidation } from './invalidation.mjs'
+import { deleteSyncArgs, uploadRules } from './rules.mjs'
+import { DEFAULT_CAP, planInvalidation } from './invalidation.mjs'
 
 const HERE = join(fileURLToPath(new URL('.', import.meta.url)), '..')
 const arg = (n, d) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : d)
@@ -102,7 +102,7 @@ const updated = aws(['cloudfront', 'update-function', '--name', FunctionName, '-
 aws(['cloudfront', 'publish-function', '--name', FunctionName, '--if-match', updated.ETag ?? 'ETAG'], { json: true })
 
 // ── ④ 지워진 파일 삭제(내용은 ①에서 이미 올라갔으므로 크기만 비교) ──
-aws(['s3', 'sync', dist, dest, '--delete', '--exclude', `${DESKTOP_PREFIX}*`, '--size-only', '--no-progress', '--only-show-errors'])
+aws(deleteSyncArgs(dist, dest))
 
 // ── ⑤ 무효화: 바뀐 파일만(월 1,000 경로 무료, 이후 경로당 0.005달러). 상한·함수 변경이면 /* ──
 const plan = process.env.FULL_INVALIDATION

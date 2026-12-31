@@ -138,6 +138,14 @@ export async function buildEdge() {
   return { data, kvs, counts: { exact: Object.keys(exact).length, patterns: patterns.length, junk: junk.length, kvs: kvs.length } }
 }
 
+// 데스크톱 앱 설치 파일·버전 정보. 빌드(dist)에 없고 desktop-release.mjs 가 직접 올린다 —
+// 홈 배포의 삭제·무효화 대상에서 뺀다. 빼지 않으면 홈을 배포할 때마다 설치 파일이 지워진다.
+export const DESKTOP_PREFIX = 'downloads/desktop/'
+export const isManagedOutsideDist = (key) => key.startsWith(DESKTOP_PREFIX)
+/** dist 에 없는 파일을 S3 에서 지우는 aws 명령 인자. */
+export const deleteSyncArgs = (dist, dest) =>
+  ['s3', 'sync', dist, dest, '--delete', '--exclude', `${DESKTOP_PREFIX}*`, '--size-only', '--no-progress', '--only-show-errors']
+
 // ── S3 업로드 메타데이터(Content-Type · Cache-Control). 위에서부터 처음 맞는 규칙 하나. ──
 // glob 은 aws s3 sync --include 문법(* 는 / 도 넘는다). local-edge.mjs 도 같은 표를 쓴다.
 // HTML 등: 브라우저는 지금처럼 매번 확인(max-age=0), 엣지는 하루 보관하고 배포 때 무효화한다.

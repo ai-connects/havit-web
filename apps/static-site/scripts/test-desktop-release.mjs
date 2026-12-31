@@ -9,7 +9,7 @@ assert.ok(compareVersions('0.834.10', '0.834.9') > 0)
 assert.equal(compareVersions('1.0.0', '1.0.0'), 0)
 // 한쪽만 올리면 다른 쪽 버전은 그대로
 const before = { mac: { version: '0.834.3', file: 'mac/HAVIT-0.834.3.dmg' }, windows: { version: '0.834.3', file: 'windows/HAVIT-0.834.3.zip' } }
-assert.deepEqual(mergeLatest(before, [{ platform: 'windows', version: '0.835.0', name: 'HAVIT-0.835.0.zip' }]),
+assert.deepEqual(mergeLatest(before, [parseName('HAVIT-0.835.0.zip')]),
   { mac: before.mac, windows: { version: '0.835.0', file: 'windows/HAVIT-0.835.0.zip' } })
 assert.throws(() => readExe(Buffer.alloc(100)))
 console.log('test-desktop-release: ok')
