@@ -113,6 +113,63 @@
       "channel": "facebook",
       "lang": "en",
       "handle": null,
+      "first_post_date": null,
+      "page_name": "Havit: AI Health"
+    },
+    {
+      "channel": "facebook",
+      "lang": "ko",
+      "handle": null,
+      "page_name": "Havit Korea",
+      "first_post_date": null
+    },
+    {
+      "channel": "facebook",
+      "lang": "ja",
+      "handle": null,
+      "page_name": "Havit Japan",
+      "first_post_date": null
+    },
+    {
+      "channel": "facebook",
+      "lang": "zh-tw",
+      "handle": null,
+      "page_name": "Havit Taiwan",
+      "first_post_date": null
+    },
+    {
+      "channel": "facebook",
+      "lang": "es",
+      "handle": null,
+      "page_name": "Havit Español",
+      "first_post_date": null
+    },
+    {
+      "channel": "facebook",
+      "lang": "pt-br",
+      "handle": null,
+      "page_name": "Havit Brasil",
+      "first_post_date": null
+    },
+    {
+      "channel": "facebook",
+      "lang": "id",
+      "handle": null,
+      "page_name": "Havit Indonesia",
+      "first_post_date": null
+    },
+    {
+      "channel": "facebook",
+      "lang": "de",
+      "handle": null,
+      "page_name": "Havit Deutsch",
+      "first_post_date": null
+    },
+    {
+      "channel": "facebook",
+      "lang": "fr",
+      "handle": null,
+      "page_name": "Havit Français",
       "first_post_date": null
     },
     {
@@ -131,6 +188,69 @@
       "channel": "linkedin_founder",
       "lang": "en",
       "handle": null,
+      "first_post_date": null
+    },
+    {
+      "channel": "youtube",
+      "lang": "ko",
+      "handle": "havit_app_kr",
+      "channel_id": "UCdxlZfyKwz0h0c7H-sb7EXQ",
+      "first_post_date": null
+    },
+    {
+      "channel": "youtube",
+      "lang": "ja",
+      "handle": "havit_app_jp",
+      "channel_id": "UCCVqKQv0QzRy8WLKqAWUmpQ",
+      "first_post_date": null
+    },
+    {
+      "channel": "youtube",
+      "lang": "en",
+      "handle": "havit_app",
+      "channel_id": "UCfuwchxVX2S7QN3k3pgyLsg",
+      "first_post_date": null
+    },
+    {
+      "channel": "youtube",
+      "lang": "zh-tw",
+      "handle": "havit_app_tw",
+      "channel_id": "UCJ4b12mPnL9JWciOgLad0gQ",
+      "first_post_date": null
+    },
+    {
+      "channel": "youtube",
+      "lang": "es",
+      "handle": "havit_app_es",
+      "channel_id": "UCKxIIXl-abYpgLqqi47NBtw",
+      "first_post_date": null
+    },
+    {
+      "channel": "youtube",
+      "lang": "pt-br",
+      "handle": "havit_app_br",
+      "channel_id": "UC-RIDAZ9tv8zz6a_VwhGb5Q",
+      "first_post_date": null
+    },
+    {
+      "channel": "youtube",
+      "lang": "id",
+      "handle": "havit_app_id",
+      "channel_id": "UCJ7WKF5SjZN0MzkKf8nC64A",
+      "first_post_date": null
+    },
+    {
+      "channel": "youtube",
+      "lang": "de",
+      "handle": "havit_app_de",
+      "channel_id": "UCTSLJrJqZtwvmbl6D0XAkPQ",
+      "first_post_date": null
+    },
+    {
+      "channel": "youtube",
+      "lang": "fr",
+      "handle": "havit_app_fr",
+      "channel_id": "UCb_wB8UKjctIyfdsjbUvGIA",
       "first_post_date": null
     }
   ]

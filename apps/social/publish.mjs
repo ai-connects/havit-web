@@ -3,11 +3,11 @@
 // 이미 발행한 초안(published 기록)은 건너뛴다(재실행 안전). 긴급 중지가 켜져 있으면 아무것도 하지 않는다.
 import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { config, originLabel, readJson } from './lib/source.mjs';
+import { config, loadEnv, originLabel, readJson } from './lib/source.mjs';
 import { igToken, publishInstagram, publishThreads, threadsToken } from './lib/meta.mjs';
 import { hostImages } from './lib/media.mjs';
 
-try { process.loadEnvFile(path.join(path.dirname(new URL(import.meta.url).pathname), '.env')); } catch { /* .env 없음 */ }
+loadEnv();
 const args = process.argv.slice(2);
 const dry = args.includes('--dry');
 const onlyLang = args.includes('--lang') ? args[args.indexOf('--lang') + 1] : null;

@@ -4,8 +4,8 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
-const BUCKET = process.env.SOCIAL_MEDIA_BUCKET || 'havit-prod-us-east';
-const PREFIX = process.env.SOCIAL_MEDIA_PREFIX || 'image/sns';
+/** 공개 파일 위치. .env 를 읽은 뒤의 값을 쓰도록 부를 때 읽는다. */
+export const mediaTarget = () => ({ bucket: process.env.SOCIAL_MEDIA_BUCKET || 'havit-prod-us-east', prefix: process.env.SOCIAL_MEDIA_PREFIX || 'image/sns' });
 const REGION = process.env.AWS_REGION || 'us-east-1';
 
 export function toJpeg(png) {
@@ -17,9 +17,10 @@ export function toJpeg(png) {
 
 /** key 예: 2026-11-02/instagram-ko-<slug>/01.jpg */
 export function upload(file, key) {
-  const dest = `s3://${BUCKET}/${PREFIX}/${key}`;
+  const { bucket, prefix } = mediaTarget();
+  const dest = `s3://${bucket}/${prefix}/${key}`;
   execFileSync('aws', ['s3', 'cp', file, dest, '--content-type', 'image/jpeg', '--cache-control', 'public, max-age=31536000', '--region', REGION], { stdio: 'ignore' });
-  return `https://${BUCKET}.s3.${REGION}.amazonaws.com/${PREFIX}/${key}`;
+  return `https://${bucket}.s3.${REGION}.amazonaws.com/${prefix}/${key}`;
 }
 
 export function hostImages(dir, draftFile, images) {

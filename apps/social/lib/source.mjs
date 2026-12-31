@@ -1,9 +1,13 @@
 // 블로그 아티클 JSON → SNS 생성용 소스 묶음. 검증된 글(config/sources.json)만 연다.
-import { readFileSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** 비밀값 파일: 저장소 맨 위 폴더의 .env (git 제외). */
+export const ENV_FILE = path.resolve(ROOT, '../../.env');
 const ARTICLES = path.resolve(ROOT, '../blog/data/articles');
 // SNS 언어 코드 = 블로그 라우트 코드. 블로그 데이터 키는 zh-CN / zh-TW / pt-BR 로 다르다.
 const DATA_LANG = { ko: 'ko', ja: 'ja', en: 'en', zh: 'zh-CN', 'zh-tw': 'zh-TW', es: 'es', 'pt-br': 'pt-BR', id: 'id', de: 'de', fr: 'fr' };
@@ -17,6 +21,25 @@ export function hasLang(slug, lang) {
 
 export const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 export const config = (name) => readJson(path.join(ROOT, 'config', `${name}.json`));
+
+export function loadEnv() { try { process.loadEnvFile(ENV_FILE); } catch { /* .env 없음 */ } }
+
+/** .env 의 값을 바꾸거나 추가한다(나머지 줄은 그대로). 값은 출력하지 않는다. */
+export function setEnv(updates) {
+  const lines = existsSync(ENV_FILE) ? readFileSync(ENV_FILE, 'utf8').split('\n').filter(Boolean) : [];
+  const keep = lines.filter((l) => !Object.hasOwn(updates, l.split('=')[0]));
+  writeFileSync(ENV_FILE, [...keep, ...Object.entries(updates).map(([k, v]) => `${k}=${v}`)].join('\n') + '\n', { mode: 0o600 });
+  chmodSync(ENV_FILE, 0o600); // mode 는 새로 만들 때만 적용된다
+  Object.assign(process.env, updates);
+}
+
+/** 수동 게시 스크립트용 긴급 중지 확인: control.json, 환경 변수, GitHub 저장소 변수 SOCIAL_PAUSED. 확인할 수 없으면 올리지 않는다. */
+export async function assertNotPaused() {
+  if (config('control').publishing_paused || process.env.SOCIAL_PAUSED === 'true') throw new Error('긴급 중지 중 — 올리지 않음');
+  const list = await promisify(execFile)('gh', ['variable', 'list', '--json', 'name,value'], { cwd: ROOT })
+    .catch(() => { throw new Error('긴급 중지 상태를 GitHub 에서 확인하지 못해 멈춤 — gh auth login 과 저장소 쓰기 권한을 확인하세요'); });
+  if (JSON.parse(list.stdout).some((v) => v.name === 'SOCIAL_PAUSED' && v.value === 'true')) throw new Error('긴급 중지 중(GitHub SOCIAL_PAUSED) — 올리지 않음');
+}
 
 // 앱 퀴즈 라이브러리(config/quizzes.json, scripts/export_quizzes.sh) — slug 가 quiz- 로 시작한다. 원문 그대로 쓴다.
 export const isQuiz = (slug) => slug.startsWith('quiz-');

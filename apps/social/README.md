@@ -77,11 +77,47 @@ tokens.mjs    threads <lang> | ig <lang> | check | refresh — 토큰은 .env �
 준비(한 번): Meta 앱 「HAVIT Social Publisher」(개발 모드 유지)
 1. Threads 이용 사례 설정 → 리디렉션 콜백 URL `https://www.aihavit.com/`
 2. 앱 역할 → Instagram 테스터·Threads 테스터에 9개 계정 추가 → 각 계정에서 초대 수락
-3. `.env.example` → `.env`, 앱 ID·시크릿 입력, `aws login`
+3. `.env.example` → 저장소 맨 위 폴더의 `.env`, 앱 ID·시크릿 입력, `aws login`
 4. 본인 터미널에서 `node tokens.mjs th ko`(Threads 사용자 토큰 생성기 값) / `node tokens.mjs ig ko` … → `node tokens.mjs check`
 5. 50일마다 `node tokens.mjs refresh`(만료 60일)
 
 발행은 재실행해도 안전(이미 published 면 건너뜀), 긴급 중지가 켜져 있으면 아무것도 하지 않는다.
+
+## 주간 영상 한 번에 올리기 (YouTube·Facebook·Instagram·Threads × 9개 언어)
+
+Claude Code 를 이 저장소에서 열고 `/post-video ~/Desktop/week02` 라고 하면 문구 작성 → 확인 → 승인 → 게시까지 안내한다([스킬](../../.claude/skills/post-video/SKILL.md)). 직접 실행할 때:
+
+```bash
+node post_video.mjs --dir ~/Desktop/week02 --copy videos/week02.json            # 확인만
+node post_video.mjs --dir ~/Desktop/week02 --copy videos/week02.json --upload   # 전체 공개로 게시
+```
+
+- 영상 파일 이름은 `_<언어>.mp4` 로 끝나야 한다(언어 목록은 `config/video.json`). 문구 파일 형식은 `videos/week01.json` 참고.
+- AI 음성 안내(`config/video.json`)와 프로필 링크 문구는 자동으로 붙는다.
+- `--channels facebook --langs es,fr` 로 일부만, `--skip-missing` 으로 아직 연결 안 된 계정을 빼고 진행. 다시 실행하면 이미 올라간 것은 건너뛴다(Instagram·Threads 는 최근 2주·50개 글까지 확인).
+- TikTok·X 는 사람이 직접 올린다.
+
+### 처음 쓰는 사람 준비 (1회)
+
+코드만 받아서는 올릴 수 없다. 계정 권한은 저장소에 없으므로 담당자에게 따로 받는다.
+
+1. Node.js 22 이상 설치 → 이 폴더에서 `npm install`
+2. **GitHub**: 이 저장소 쓰기 권한을 받고 `gh auth login`. 긴급 중지(`SOCIAL_PAUSED`) 확인에 쓰므로 모든 채널에 필요하다.
+3. **YouTube·Facebook**: 담당자에게 `.env` 파일을 회사 비밀번호 관리 도구로 받아 저장소 맨 위 폴더(`havit-web/.env`)에 둔다(메신저·이메일·채팅 금지). 이 파일이 있으면 모든 채널에 글을 올릴 수 있다.
+4. **Instagram·Threads**: `s3://havit-prod-us-east/image/sns/reels/` 업로드 권한이 있는 AWS 계정으로 `aws login`(루트 계정 사용 금지). 토큰은 GitHub Secrets 에 있어 따로 받지 않는다.
+5. 위 확인 명령으로 모든 계정이 `확인` 으로 나오는지 본다.
+
+## YouTube 수동 업로드
+
+1. Google Cloud 프로젝트에서 YouTube Data API v3 사용 설정 → OAuth 클라이언트(데스크톱 앱) 생성 → `.env` 에 `YT_CLIENT_ID`·`YT_CLIENT_SECRET`
+2. `node youtube_auth.mjs en` → 브라우저에서 해당 채널 선택·허용(채널마다 1회, 다른 채널이면 저장하지 않음)
+3. `node post_youtube.mjs --lang en --video a.mp4 --title "..." --description-file d.txt` → 확인만. `--upload` 를 붙이면 업로드(기본 비공개, `--privacy public` 으로 공개, `--ai` 는 AI 생성 콘텐츠 표시)
+
+## Facebook 페이지 수동 업로드
+
+1. Meta 앱 「Havit Page Publisher」(라이브 모드 — 개발 모드에서 올린 글은 외부에 안 보임)에 `pages_show_list`·`pages_read_engagement`·`pages_manage_posts`·`business_management` 추가(마지막 권한이 없으면 비즈니스 계정에 연결된 페이지가 목록에서 빠짐)
+2. 본인 터미널에서 `node facebook_auth.mjs` → 앱 ID·시크릿·사용자 토큰(그래프 API 탐색기, 권한 4개·페이지 전체 선택) 입력(페이지 토큰만 `.env` 에 저장, 새 페이지를 만들면 다시 실행)
+3. `node post_facebook.mjs --lang en --video a.mp4 --description-file d.txt` → 확인만. `--upload` 를 붙이면 바로 공개(`--ai` 는 AI 생성 표시)
 
 ## 완전 자동 운영 (GitHub Actions — 컴퓨터 꺼져 있어도 동작)
 

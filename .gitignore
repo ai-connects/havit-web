@@ -7,3 +7,7 @@
 .idea
 .vscode/*
 !.vscode/extensions.json
+
+# 비밀값(SNS 토큰 등). 이 저장소는 공개라 절대 커밋하지 않는다.
+.env*
+!.env.example
