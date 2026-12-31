@@ -42,8 +42,8 @@ export function compareVersions(a, b) {
  * - windows sha256: 코드 서명이 있는 파일만. 서명 없는 파일은 앱이 받아서 실행하지 않는다
  */
 export function latestEntry({ platform, version, file, sha256, found = {} }) {
-  if (platform === 'mac' && found.build && found.selfUpdating) return { version, file, appcast: appcastFile(version) }
-  if (platform === 'windows' && found.signed && sha256) return { version, file, sha256 }
+  if (found.selfUpdating) return { version, file, appcast: appcastFile(version) }
+  if (platform === 'windows' && found.signed) return { version, file, sha256 }
   return { version, file }
 }
 
@@ -145,7 +145,7 @@ function writeLatest(bucket, next, etag) {
 }
 
 async function uploadAppcast(bucket, release) {
-  const key = DESKTOP_PREFIX + latestEntry(release).appcast
+  const key = DESKTOP_PREFIX + release.entry.appcast
   const xml = appcastXml(release)
   withTempDir((dir) => {
     const file = join(dir, 'appcast.xml')
@@ -223,8 +223,8 @@ async function main() {
     release.found = found
     release.size = statSync(path).size
     release.sha256 = await sha256(createReadStream(path))
-    const entry = latestEntry(release)
-    console.log(`${platform}: 설치된 앱에 업데이트 안내 ${entry.appcast || entry.sha256 ? '보임' : '안 보임'}`)
+    release.entry = latestEntry(release)
+    console.log(`${platform}: 설치된 앱에 업데이트 안내 ${release.entry.appcast || release.entry.sha256 ? '보임' : '안 보임'}`)
     releases.push(release)
   }
   if (!flags.has('--upload')) return console.log('검사 통과. 올리려면 --upload 를 붙인다.')
@@ -248,7 +248,7 @@ async function main() {
     const res = await fetch(`${SITE}/${key}`)
     if (!res.ok) throw new Error(`${SITE}/${key} → ${res.status}. latest.json 은 바꾸지 않았다`)
     if (await sha256(res.body) !== r.sha256) throw new Error(`${r.name}: 공개된 파일 내용이 다르다. 같은 버전을 다시 만들었으면 버전을 올린다. latest.json 은 바꾸지 않았다`)
-    if (latestEntry(r).appcast) await uploadAppcast(Bucket, r)
+    if (r.entry.appcast) await uploadAppcast(Bucket, r)
     console.log(`${r.platform}: 공개 주소 내용 일치`)
   }
 
