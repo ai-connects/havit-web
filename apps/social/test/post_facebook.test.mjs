@@ -51,6 +51,12 @@ test('같은 설명의 릴스가 있으면 다시 올리지 않는다', async ()
   assert.ok(!calls.some((c) => c.m === 'POST'));
 });
 
+test('처리에 실패한 릴스는 이미 있는 것으로 보지 않는다', async () => {
+  const calls = fakeGraph({ recent: [{ id: 'old', description: TEXT, status: { video_status: 'error' } }] });
+  assert.equal((await publishFacebookReel(base)).id, 'v1');
+  assert.ok(calls.some((c) => c.body?.upload_phase === 'finish'));
+});
+
 test('게시 요청·영상 처리 오류는 실패로 알린다', async () => {
   fakeGraph({ finishFails: true });
   await assert.rejects(publishFacebookReel(base), /limit/);

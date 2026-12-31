@@ -48,7 +48,7 @@ test('응답이 끊겨도 실제로 올라갔으면 성공, 아니면 실패', a
   await assert.rejects(uploadYouTube(base), /socket hang up/);
 });
 test('입력 검사', () => {
-  const good = { account: {}, video: 'a.mp4', title: 'T', description: 'd', privacy: 'private' };
+  const good = { account: { channel_id: 'x' }, video: 'a.mp4', title: 'T', description: 'd', privacy: 'private' };
   assert.deepEqual(youtubeInputErrors(good), []);
   assert.equal(youtubeInputErrors({ ...good, account: null, video: 'a.mov', title: 'x'.repeat(101), description: '', privacy: 'x' }).length, 5);
 });

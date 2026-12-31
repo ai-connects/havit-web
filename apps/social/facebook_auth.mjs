@@ -1,9 +1,8 @@
 // Facebook 페이지 게시 권한을 .env 에 저장한다(값은 화면에 나오지 않음). 새 페이지를 만들면 다시 실행한다.
 //   node facebook_auth.mjs   — 본인 터미널 앱에서 실행(채팅 안에서 실행하지 말 것)
 // 준비: Meta 앱 「Havit Page Publisher」의 앱 ID·시크릿, 그래프 API 탐색기에서 만든 사용자 토큰(페이지 전체 선택)
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
-import { ENV_FILE as ENV, config } from './lib/source.mjs';
+import { config, setEnv } from './lib/source.mjs';
 import { FB_SCOPES, fbTokenKey, grantedScopes, isExpectedPage, longLivedUserToken, managedPages } from './lib/facebook.mjs';
 
 if (!process.stdin.isTTY) { console.error('터미널 앱에서 직접 실행하세요'); process.exit(1); }
@@ -26,15 +25,14 @@ try {
   if (missing.length) throw new Error(`토큰에 빠진 권한: ${missing.join(', ')}`);
   const pages = await managedPages(await longLivedUserToken({ appId, appSecret, token }), { appId, appSecret });
   console.log(`페이스북이 알려준 페이지 ${pages.length}개: ${pages.map((p) => p.name).join(' / ') || '없음'}`);
-  const lines = existsSync(ENV) ? readFileSync(ENV, 'utf8').split('\n').filter(Boolean) : [];
-  const saved = new Map();
+  const saved = {};
   for (const a of config('accounts').accounts.filter((x) => x.channel === 'facebook')) {
     const page = pages.find((p) => isExpectedPage(p, a));
     console.log(page ? `✅ ${a.lang}: ${page.name}` : `–  ${a.lang}: 페이지 없음(${a.page_name})`);
-    if (page) saved.set(fbTokenKey(a.lang), page.access_token);
+    if (page) saved[fbTokenKey(a.lang)] = page.access_token;
   }
-  if (!saved.size) throw new Error('연결된 HAVIT 페이지가 없음 — 토큰을 만들 때 페이지를 모두 골랐는지 확인하세요');
-  const keep = lines.filter((l) => !saved.has(l.split('=')[0]));
-  writeFileSync(ENV, [...keep, ...[...saved].map(([k, v]) => `${k}=${v}`)].join('\n') + '\n', { mode: 0o600 });
-  console.log(`저장 완료: ${saved.size}개 페이지`);
+  const count = Object.keys(saved).length;
+  if (!count) throw new Error('연결된 HAVIT 페이지가 없음 — 토큰을 만들 때 페이지를 모두 골랐는지 확인하세요');
+  setEnv(saved);
+  console.log(`저장 완료: ${count}개 페이지`);
 } catch (e) { console.error(`❌ ${String(e.message).slice(0, 300)}`); process.exitCode = 1; }

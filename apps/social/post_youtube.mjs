@@ -3,13 +3,13 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { ENV_FILE, config } from './lib/source.mjs';
+import { assertNotPaused, config, loadEnv } from './lib/source.mjs';
 import { accessToken, myChannel, uploadYouTube, ytTokenKey } from './lib/youtube.mjs';
 
 /** 업로드 전 입력 검사. 문제가 있으면 오류 문구 배열을 돌려준다. */
 export function youtubeInputErrors({ account, video, title, description, privacy }) {
   const errors = [];
-  if (!account) errors.push('--lang 에 해당하는 YouTube 채널 없음');
+  if (!account?.channel_id) errors.push('--lang 에 해당하는 YouTube 채널 없음');
   if (!/\.mp4$/i.test(video || '')) errors.push('--video 는 mp4 파일이어야 함');
   if (!title?.trim() || title.length > 100 || /[<>]/.test(title)) errors.push('--title 은 1~100자, < > 사용 불가');
   if (!description?.trim() || Buffer.byteLength(description) > 5000 || /[<>]/.test(description)) errors.push('설명은 1~5000바이트, < > 사용 불가');
@@ -18,12 +18,12 @@ export function youtubeInputErrors({ account, video, title, description, privacy
 }
 
 async function main() {
-  try { process.loadEnvFile(ENV_FILE); } catch { /* .env 없음 */ }
+  loadEnv();
   const { values: v } = parseArgs({ options: {
     lang: { type: 'string' }, video: { type: 'string' }, title: { type: 'string' }, 'description-file': { type: 'string' },
     tags: { type: 'string', default: '' }, privacy: { type: 'string', default: 'private' }, ai: { type: 'boolean', default: false }, upload: { type: 'boolean', default: false },
   } });
-  if (config('control').publishing_paused || process.env.SOCIAL_PAUSED === 'true') throw new Error('긴급 중지 중 — 올리지 않음');
+  await assertNotPaused();
   const account = config('accounts').accounts.find((a) => a.channel === 'youtube' && a.lang === v.lang);
   const description = v['description-file'] ? readFileSync(v['description-file'], 'utf8').trim() : '';
   const errors = youtubeInputErrors({ account, video: v.video, title: v.title, description, privacy: v.privacy });
@@ -33,7 +33,7 @@ async function main() {
   const refreshToken = process.env[ytTokenKey(v.lang)];
   if (!clientId || !clientSecret || !refreshToken) throw new Error(`YouTube 권한 없음 — node youtube_auth.mjs ${v.lang} 먼저 실행`);
   const token = await accessToken({ clientId, clientSecret, refreshToken });
-  const me = await myChannel(token);
+  const me = await myChannel(token, account.channel_id);
   console.log(`채널: ${me.title} (${me.handle}) · 공개 범위 ${v.privacy} · ${(video.length / 1e6).toFixed(1)}MB`);
   if (!v.upload) { console.log('확인만 함: 올리려면 --upload'); return; }
   const r = await uploadYouTube({ token, expectedChannelId: account.channel_id, video, title: v.title, description, tags: v.tags.split(',').map((t) => t.trim()).filter(Boolean), lang: v.lang, privacy: v.privacy, synthetic: v.ai });

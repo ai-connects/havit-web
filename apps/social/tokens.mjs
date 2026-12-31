@@ -4,20 +4,13 @@
 //   node tokens.mjs ig <lang>        앱 대시보드에서 생성한 Instagram 토큰을 붙여넣어 저장
 //   node tokens.mjs check            저장된 토큰이 어느 계정인지·만료일 확인(토큰 값은 안 보여줌)
 //   node tokens.mjs refresh          만료 전 일괄 갱신(60일 장기 토큰, 발급 24시간 뒤부터 가능)
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
-import { ENV_FILE as ENV, config } from './lib/source.mjs';
+import { config, loadEnv, setEnv } from './lib/source.mjs';
 import { envKey, refreshToken, threadsExchange, whoami } from './lib/meta.mjs';
 
-try { process.loadEnvFile(ENV); } catch { /* 처음 */ }
+loadEnv();
 const REDIRECT = process.env.THREADS_REDIRECT_URI || 'https://www.aihavit.com/';
 
-function setEnv(updates) {
-  const lines = existsSync(ENV) ? readFileSync(ENV, 'utf8').split('\n').filter(Boolean) : [];
-  const map = new Map(lines.map((l) => [l.split('=')[0], l]));
-  for (const [k, v] of Object.entries(updates)) { map.set(k, `${k}=${v}`); process.env[k] = v; }
-  writeFileSync(ENV, [...map.values()].join('\n') + '\n', { mode: 0o600 });
-}
 const expiry = (sec) => new Date(Date.now() + sec * 1000).toISOString().slice(0, 10);
 const ask = async (q) => { const rl = createInterface({ input: process.stdin, output: process.stdout }); const a = await rl.question(q); rl.close(); return a.trim(); };
 const langs = () => config('channels').channels.instagram.langs;

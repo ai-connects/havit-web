@@ -1,12 +1,11 @@
 // Facebook 페이지 릴스 게시(Graph API). 페이지마다 토큰 1개: FB_PAGE_TOKEN_<언어>.
 // 문서: developers.facebook.com/docs/video-api/guides/reels-publishing
-import { envKey } from './meta.mjs';
+import { envKey, sameVideoCaption } from './meta.mjs';
 
 const API = `https://graph.facebook.com/${process.env.FB_API_VERSION || 'v23.0'}`;
-export const FB_SCOPES = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts'];
+export const FB_SCOPES = ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'business_management'];
 export const fbTokenKey = (lang) => `FB_PAGE_TOKEN_${envKey(lang)}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const head = (t) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 80);
 
 async function readJson(res, label) {
   const json = await res.json().catch(() => ({}));
@@ -26,29 +25,34 @@ export async function grantedScopes(userToken) {
   return ((await get('/me/permissions', {}, userToken)).data || []).filter((p) => p.status === 'granted').map((p) => p.permission);
 }
 /** 관리하는 페이지 목록. /me/accounts 에서 빠지는 페이지가 있어, 토큰에 허용된 페이지 ID 도 하나씩 조회해 합친다. */
-export async function managedPages(userToken, { appId, appSecret } = {}) {
+export async function managedPages(userToken, { appId, appSecret }) {
   const fields = 'id,name,access_token';
   const pages = (await get('/me/accounts', { fields, limit: '100' }, userToken)).data || [];
-  if (!appId) return pages;
   const { data } = await get('/debug_token', { input_token: userToken }, `${appId}|${appSecret}`);
   const ids = new Set((data?.granular_scopes || []).filter((g) => g.scope.startsWith('pages_')).flatMap((g) => g.target_ids || []));
   for (const p of pages) ids.delete(p.id);
   const extra = await Promise.all([...ids].map((id) => get(`/${id}`, { fields }, userToken).catch(() => null)));
   return [...pages, ...extra.filter((p) => p?.access_token)];
 }
-export const myPage = (pageToken) => get('/me', { fields: 'id,name' }, pageToken);
 export const isExpectedPage = (page, account) => Boolean(account?.page_name) && page.name.toLowerCase().startsWith(account.page_name.toLowerCase());
-
-/** 최근 릴스 중 설명 앞부분이 같은 것(중복 게시 차단). */
-async function findRecent(pageId, description, token) {
-  const { data = [] } = await get(`/${pageId}/video_reels`, { fields: 'id,description', limit: '25' }, token);
-  return data.find((r) => head(r.description) === head(description))?.id || null;
+/** 토큰이 연결된 페이지. 기대한 페이지가 아니면 실패한다. */
+export async function myPage(pageToken, account) {
+  const page = await get('/me', { fields: 'id,name' }, pageToken);
+  if (!isExpectedPage(page, account)) throw new Error(`다른 페이지 토큰: ${page.name} — 기대한 페이지 ${account?.page_name}`);
+  return page;
 }
 
-/** 릴스 1건을 공개로 게시한다. 토큰이 다른 페이지 것이면 올리지 않는다. 처리가 끝날 때까지 최대 tries×waitMs 기다린다. */
-export async function publishFacebookReel({ token, account, video, description, synthetic = false, tries = 100, waitMs = 3000, retryWaitMs = 15000 }) {
-  const page = await myPage(token);
-  if (!isExpectedPage(page, account)) throw new Error(`다른 페이지 토큰: ${page.name} — 기대한 페이지 ${account?.page_name}`);
+const failed = (s = {}) => s.video_status === 'error' || [s.uploading_phase, s.processing_phase, s.publishing_phase].some((p) => p?.status === 'error');
+
+/** 최근 릴스 중 설명이 같은 것(중복 게시 차단). 처리에 실패한 릴스는 빼고, 처리 중인 것은 포함한다. */
+async function findRecent(pageId, description, token) {
+  const { data = [] } = await get(`/${pageId}/video_reels`, { fields: 'id,description,status', limit: '25' }, token);
+  return data.find((r) => sameVideoCaption(r.description, description) && !failed(r.status))?.id || null;
+}
+
+/** 릴스 1건을 공개로 게시한다. 토큰이 다른 페이지 것이면 올리지 않는다. 처리가 끝날 때까지 최대 100×waitMs 기다린다. */
+export async function publishFacebookReel({ token, account, video, description, synthetic = false, waitMs = 3000, retryWaitMs = 15000 }) {
+  const page = await myPage(token, account);
   const result = (id, extra) => ({ id, url: `https://www.facebook.com/reel/${id}`, ...extra });
   const already = await findRecent(page.id, description, token);
   if (already) return result(already, { recovered: true });
@@ -65,10 +69,9 @@ export async function publishFacebookReel({ token, account, video, description, 
     if (!hit) throw e;
     return result(hit, { recovered: true });
   }
-  for (let i = 0; i < tries; i++) {
+  for (let i = 0; i < 100; i++) {
     const { status = {} } = await get(`/${id}`, { fields: 'status' }, token);
-    const phases = [status.uploading_phase, status.processing_phase, status.publishing_phase];
-    if (status.video_status === 'error' || phases.some((p) => p?.status === 'error')) throw new Error(`영상 처리 오류 ${id}: ${JSON.stringify(status)}`);
+    if (failed(status)) throw new Error(`영상 처리 오류 ${id}: ${JSON.stringify(status)}`);
     if (status.publishing_phase?.status === 'complete') return result(id, { published: true });
     await sleep(waitMs);
   }

@@ -3,8 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { ENV_FILE, config } from './lib/source.mjs';
-import { fbTokenKey, isExpectedPage, myPage, publishFacebookReel } from './lib/facebook.mjs';
+import { assertNotPaused, config, loadEnv } from './lib/source.mjs';
+import { fbTokenKey, myPage, publishFacebookReel } from './lib/facebook.mjs';
 
 /** 게시 전 입력 검사. 문제가 있으면 오류 문구 배열을 돌려준다. */
 export function facebookInputErrors({ account, video, description }) {
@@ -16,12 +16,12 @@ export function facebookInputErrors({ account, video, description }) {
 }
 
 async function main() {
-  try { process.loadEnvFile(ENV_FILE); } catch { /* .env 없음 */ }
+  loadEnv();
   const { values: v } = parseArgs({ options: {
     lang: { type: 'string' }, video: { type: 'string' }, 'description-file': { type: 'string' },
     ai: { type: 'boolean', default: false }, upload: { type: 'boolean', default: false },
   } });
-  if (config('control').publishing_paused || process.env.SOCIAL_PAUSED === 'true') throw new Error('긴급 중지 중 — 올리지 않음');
+  await assertNotPaused();
   const account = config('accounts').accounts.find((a) => a.channel === 'facebook' && a.lang === v.lang);
   const description = v['description-file'] ? readFileSync(v['description-file'], 'utf8').trim() : '';
   const errors = facebookInputErrors({ account, video: v.video, description });
@@ -29,8 +29,7 @@ async function main() {
   const video = readFileSync(v.video);
   const token = process.env[fbTokenKey(v.lang)];
   if (!token) throw new Error('Facebook 권한 없음 — node facebook_auth.mjs 먼저 실행');
-  const page = await myPage(token);
-  if (!isExpectedPage(page, account)) throw new Error(`다른 페이지 토큰: ${page.name}`);
+  const page = await myPage(token, account);
   console.log(`페이지: ${page.name} (${page.id}) · ${(video.length / 1e6).toFixed(1)}MB`);
   if (!v.upload) { console.log('확인만 함: 올리려면 --upload'); return; }
   const r = await publishFacebookReel({ token, account, video, description, synthetic: v.ai });

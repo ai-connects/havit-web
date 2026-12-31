@@ -92,9 +92,9 @@ node post_video.mjs --dir ~/Desktop/week02 --copy videos/week02.json            
 node post_video.mjs --dir ~/Desktop/week02 --copy videos/week02.json --upload   # 전체 공개로 게시
 ```
 
-- 영상 파일 이름은 `_<언어>.mp4` 로 끝나야 한다(ko·ja·en·zh-tw·es·pt-br·id·de·fr). 문구 파일 형식은 `videos/week01.json` 참고.
-- AI 음성 안내와 프로필 링크 문구는 `config/video.json` 에서 자동으로 붙는다.
-- `--channels facebook --langs es,fr` 로 일부만, `--skip-missing` 으로 아직 연결 안 된 계정을 빼고 진행. 다시 실행하면 이미 올라간 것은 건너뛴다.
+- 영상 파일 이름은 `_<언어>.mp4` 로 끝나야 한다(언어 목록은 `config/video.json`). 문구 파일 형식은 `videos/week01.json` 참고.
+- AI 음성 안내(`config/video.json`)와 프로필 링크 문구는 자동으로 붙는다.
+- `--channels facebook --langs es,fr` 로 일부만, `--skip-missing` 으로 아직 연결 안 된 계정을 빼고 진행. 다시 실행하면 이미 올라간 것은 건너뛴다(Instagram·Threads 는 최근 2주·50개 글까지 확인).
 - TikTok·X 는 사람이 직접 올린다.
 
 ### 처음 쓰는 사람 준비 (1회)
@@ -102,9 +102,10 @@ node post_video.mjs --dir ~/Desktop/week02 --copy videos/week02.json --upload   
 코드만 받아서는 올릴 수 없다. 계정 권한은 저장소에 없으므로 담당자에게 따로 받는다.
 
 1. Node.js 22 이상 설치 → 이 폴더에서 `npm install`
-2. **YouTube·Facebook**: 담당자에게 `.env` 파일을 회사 비밀번호 관리 도구로 받아 저장소 맨 위 폴더(`havit-web/.env`)에 둔다(메신저·이메일·채팅 금지). 이 파일이 있으면 모든 채널에 글을 올릴 수 있다.
-3. **Instagram·Threads**: 이 저장소 쓰기 권한 + `gh auth login`, 그리고 `s3://havit-prod-us-east/image/sns/reels/` 업로드 권한이 있는 AWS 계정으로 `aws login`(루트 계정 사용 금지). 토큰은 GitHub Secrets 에 있어 따로 받지 않는다.
-4. 위 확인 명령으로 모든 계정이 `확인` 으로 나오는지 본다.
+2. **GitHub**: 이 저장소 쓰기 권한을 받고 `gh auth login`. 긴급 중지(`SOCIAL_PAUSED`) 확인에 쓰므로 모든 채널에 필요하다.
+3. **YouTube·Facebook**: 담당자에게 `.env` 파일을 회사 비밀번호 관리 도구로 받아 저장소 맨 위 폴더(`havit-web/.env`)에 둔다(메신저·이메일·채팅 금지). 이 파일이 있으면 모든 채널에 글을 올릴 수 있다.
+4. **Instagram·Threads**: `s3://havit-prod-us-east/image/sns/reels/` 업로드 권한이 있는 AWS 계정으로 `aws login`(루트 계정 사용 금지). 토큰은 GitHub Secrets 에 있어 따로 받지 않는다.
+5. 위 확인 명령으로 모든 계정이 `확인` 으로 나오는지 본다.
 
 ## YouTube 수동 업로드
 

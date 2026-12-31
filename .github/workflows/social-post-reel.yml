@@ -68,6 +68,8 @@ jobs:
       THREADS_TOKEN_FR: ${{ secrets.THREADS_TOKEN_FR }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/social
       - uses: actions/setup-node@v4
         with:
           node-version: 22

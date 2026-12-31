@@ -25,10 +25,11 @@ export const accessToken = async ({ clientId, clientSecret, refreshToken }) => (
 
 const get = async (path, params, token) => readJson(await fetch(`${API}${path}?${new URLSearchParams(params)}`, { headers: { authorization: `Bearer ${token}` } }), `GET ${path}`);
 
-/** 토큰이 연결된 채널. */
-export async function myChannel(token) {
+/** 토큰이 연결된 채널. expectedId 를 주면 다른 채널일 때 실패한다. */
+export async function myChannel(token, expectedId) {
   const c = (await get('/channels', { part: 'snippet,contentDetails', mine: 'true' }, token)).items?.[0];
   if (!c) throw new Error('이 토큰에 연결된 YouTube 채널이 없음');
+  if (expectedId && c.id !== expectedId) throw new Error(`다른 채널 토큰: ${c.snippet.title}(${c.id}) — 기대한 채널 ${expectedId}`);
   return { id: c.id, handle: c.snippet.customUrl, title: c.snippet.title, uploads: c.contentDetails.relatedPlaylists.uploads };
 }
 
@@ -42,8 +43,7 @@ async function findRecent(channel, title, token) {
 
 /** 영상 1건 업로드. expectedChannelId 와 다른 채널 토큰이면 올리지 않는다. */
 export async function uploadYouTube({ token, expectedChannelId, video, title, description, tags = [], lang, privacy = 'private', synthetic = false, retryWaitMs = 15000 }) {
-  const channel = await myChannel(token);
-  if (channel.id !== expectedChannelId) throw new Error(`다른 채널 토큰: ${channel.title}(${channel.id}) — 기대한 채널 ${expectedChannelId}`);
+  const channel = await myChannel(token, expectedChannelId);
   const result = (id, extra) => ({ id, url: `https://www.youtube.com/watch?v=${id}`, ...extra });
   const already = await findRecent(channel, title, token);
   if (already) return result(already, { recovered: true });

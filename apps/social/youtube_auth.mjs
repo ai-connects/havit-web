@@ -3,16 +3,16 @@
 // 준비: Google Cloud 에서 YouTube Data API v3 사용 설정 → OAuth 클라이언트(데스크톱 앱) → .env 의 YT_CLIENT_ID / YT_CLIENT_SECRET
 import { execFile } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { ENV_FILE as ENV, config } from './lib/source.mjs';
+import { config, loadEnv, setEnv } from './lib/source.mjs';
 import { SCOPES, exchangeCode, myChannel, ytTokenKey } from './lib/youtube.mjs';
 
-try { process.loadEnvFile(ENV); } catch { /* .env 없음 */ }
+loadEnv();
 const lang = process.argv[2];
-const account = config('accounts').accounts.find((a) => a.channel === 'youtube' && a.lang === lang);
+const accounts = config('accounts').accounts.filter((a) => a.channel === 'youtube');
+const account = accounts.find((a) => a.lang === lang);
 const { YT_CLIENT_ID: clientId, YT_CLIENT_SECRET: clientSecret } = process.env;
-if (!account) { console.error('사용법: node youtube_auth.mjs <ko|ja|en|zh-tw|es|pt-br|id|de|fr>'); process.exit(1); }
+if (!account) { console.error(`사용법: node youtube_auth.mjs <${accounts.map((a) => a.lang).join('|')}>`); process.exit(1); }
 if (!clientId || !clientSecret) { console.error('.env 에 YT_CLIENT_ID / YT_CLIENT_SECRET 을 먼저 넣으세요'); process.exit(1); }
 
 const verifier = randomBytes(48).toString('base64url');
@@ -40,9 +40,7 @@ try {
   if (!t.refresh_token) throw new Error('갱신 토큰을 받지 못함');
   const me = await myChannel(t.access_token);
   if (me.id !== account.channel_id) throw new Error(`다른 채널(${me.title} ${me.handle})을 골랐습니다. 다시 실행해 @${account.handle} 을 고르세요`);
-  const key = ytTokenKey(lang);
-  const lines = existsSync(ENV) ? readFileSync(ENV, 'utf8').split('\n').filter((l) => l && !l.startsWith(`${key}=`)) : [];
-  writeFileSync(ENV, [...lines, `${key}=${t.refresh_token}`].join('\n') + '\n', { mode: 0o600 });
+  setEnv({ [ytTokenKey(lang)]: t.refresh_token });
   console.log(`✅ 저장: YouTube ${lang} = ${me.title} (${me.handle})`);
 } catch (e) { console.error(`❌ ${String(e.message).slice(0, 300)}`); process.exitCode = 1; }
 clearTimeout(timer);
