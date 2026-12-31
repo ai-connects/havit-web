@@ -527,5 +527,10 @@
   "reviews-from-en": "영어에서 번역됨",
   "reviews-pause": "리뷰 자동 스크롤 일시정지",
   "reviews-play": "리뷰 자동 스크롤 재생",
-  "reviews-region": "고객 리뷰"
+  "reviews-region": "고객 리뷰",
+  "desktop-download-mac": "Mac용 다운로드",
+  "desktop-download-windows": "Windows용 다운로드",
+  "desktop-get-mac": "Mac용 받기",
+  "desktop-get-windows": "Windows용 받기",
+  "desktop-version": "버전"
 }

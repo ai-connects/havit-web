@@ -94,7 +94,7 @@ jobs:
           key: static-img-v2-${{ github.run_id }}
       - name: Edge function ↔ middleware.js / next.config.js parity
         working-directory: apps/static-site
-        run: node scripts/test-edge.mjs && node scripts/test-invalidation.mjs
+        run: node scripts/test-edge.mjs && node scripts/test-invalidation.mjs && node scripts/test-desktop-release.mjs
       - name: AWS credentials (OIDC)
         if: env.HAS_ROLE == 'true'
         uses: aws-actions/configure-aws-credentials@v4

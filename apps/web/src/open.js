@@ -6,6 +6,7 @@ import './scenes.js'
 import './motion.js'
 import './panels.js'
 import './images.js'
+import { deviceStore as device } from './device.js'
 import { addImpactParams } from './impact-params.js'
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -104,9 +105,6 @@ if (casesWrap) {
   if (document.documentElement.lang) q.set('hl', document.documentElement.lang)
   q.set('af_adset', 'w2ac_open')
 
-  const ua = navigator.userAgent
-  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  const device = isIOS ? 'app_store' : /Android/i.test(ua) ? 'google_play' : null
 
   const ref = new URLSearchParams()
   ;['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid'].forEach((k) => {

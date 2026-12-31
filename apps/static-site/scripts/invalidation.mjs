@@ -13,6 +13,8 @@
 //   와일드카드는 동시에 15개까지라 언어별로 쪼갤 수도 없다. 템플릿·공통 모듈 변경처럼 거의 전부 바뀐 배포가 여기 해당한다.
 // - S3 ETag 가 MD5 가 아닌 경우(멀티파트 업로드, `-` 포함)는 바뀐 것으로 본다.
 
+import { isManagedOutsideDist } from './rules.mjs'
+
 export const DEFAULT_CAP = 150
 
 /**
@@ -28,7 +30,7 @@ export function planInvalidation(local, remote, { functionChanged = false, cap =
     if (etag === undefined) continue // 새 키
     if (etag.includes('-') || etag !== md5) changed.push(k)
   }
-  const deleted = [...remote.keys()].filter((k) => !local.has(k))
+  const deleted = [...remote.keys()].filter((k) => !local.has(k) && !isManagedOutsideDist(k))
   const keys = [...changed, ...deleted].sort()
   const n = { changed: changed.length, deleted: deleted.length }
   if (functionChanged) return { paths: ['/*'], reason: '엣지 함수 변경', ...n }

@@ -456,5 +456,10 @@
   "reviews-from-en": "แปลจากภาษาอังกฤษ",
   "reviews-pause": "หยุดการเลื่อนรีวิว",
   "reviews-play": "เล่นการเลื่อนรีวิว",
-  "reviews-region": "รีวิวจากลูกค้า"
+  "reviews-region": "รีวิวจากลูกค้า",
+  "desktop-download-mac": "ดาวน์โหลดสำหรับ Mac",
+  "desktop-download-windows": "ดาวน์โหลดสำหรับ Windows",
+  "desktop-get-mac": "รับสำหรับ Mac",
+  "desktop-get-windows": "รับสำหรับ Windows",
+  "desktop-version": "เวอร์ชัน"
 }
