@@ -3,7 +3,7 @@
 import { type LangKey, t, toShortLang } from '@/lib/i18n';
 import { asset, localizedShot, storeBadge } from '@/lib/site';
 import {
-  PLAY_STORE_URL, appLinkFor, appStoreUrlFor, learnMoreHref, learnMoreLabel, storeOf, trackGaEvent, useMobileOS,
+  PLAY_STORE_URL, appLinkFor, appStoreUrlFor, destinationOf, learnMoreHref, learnMoreLabel, storeOf, trackGaEvent, useMobileOS,
 } from '@/lib/download-links';
 import { contextualCta } from '@/lib/cta-copy';
 
@@ -25,6 +25,7 @@ export default function InstallCTA({ lang, articleId, slug, variant = 'inline' }
 
   if (variant === 'sticky') {
     // PC 에선 md:hidden 으로 안 보이지만, 판정 전·데스크톱 폴백은 웹앱이다.
+    // 2026-12-31 대표 결정: 스토어 직행으로 되돌림. 11/13 홈 경유 후 블로그 조회 1,000당 설치 1.90 → 0.53.
     const placement = 'blog_sticky';
     // Figma 영상/이미지 리소스 882-24264 — 흰 그라디언트+블러 바 위 검정 알약 버튼, 뒤에 라임→시안 글로우,
     // 버튼 위로 캐릭터 3종이 고개를 내민다(기사·공룡은 버튼 뒤, 빼꼼은 버튼 앞).
@@ -39,13 +40,13 @@ export default function InstallCTA({ lang, articleId, slug, variant = 'inline' }
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="cta-pill__char cta-pill__char--dino" src={asset('/cta/dino.webp')} alt="" width={70} height={70} loading="lazy" decoding="async" aria-hidden />
             <a
-              href={learnMoreHref(toShortLang(lang), placement)}
-              onClick={() => trackGaEvent('learn_more_click', {
-                ...context, link_location: placement, destination: 'homepage',
+              href={appLinkFor(os, placement)}
+              onClick={() => trackGaEvent('start_free_click', {
+                ...context, link_location: placement, destination: destinationOf(os),
               })}
               className="sticky-cta-btn"
             >
-              {learnMoreLabel(toShortLang(lang))}
+              {t(lang, 'installCta')}
             </a>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="cta-pill__char cta-pill__char--peek" src={asset('/cta/peek.webp')} alt="" width={63} height={60} loading="lazy" decoding="async" aria-hidden />
